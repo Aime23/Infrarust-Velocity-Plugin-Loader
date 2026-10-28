@@ -8,7 +8,7 @@ use crate::java::{
             event::{
                 connection::{
                     ConnectionHandshakeEvent, DisconnectEvent, DisconnectEventLoginStatus,
-                    PostLoginEvent, PreLoginEvent,
+                    LoginEvent, PostLoginEvent, PreLoginEvent,
                 },
                 player::ServerConnectedEvent,
             },
@@ -227,6 +227,50 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PreLoginEvent>
             event.set_result(infrarust_api::events::PreLoginResult::ForceOffline);
         } else if is_force_online_mode {
             event.set_result(infrarust_api::events::PreLoginResult::ForceOnline);
+        }
+        return Ok(());
+    }
+}
+
+// LoginEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::LoginEvent>
+    for LoginEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::LoginEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        // The player is not in the player registry yet at this point of the login.
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let login_event = LoginEvent::new(env, player)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(login_event);
+    }
+}
+
+impl<'local> ApplyEventResult<'local, infrarust_api::events::LoginEvent> for LoginEvent<'local> {
+    fn apply_event_result(
+        &self,
+        env: &mut ::jni::Env<'local>,
+        event: &mut infrarust_api::events::LoginEvent,
+    ) -> jni::errors::Result<()> {
+        let result = self.get_result(env)?;
+        if !result.is_allowed(env)? {
+            let reason = result.get_reason_component(env)?;
+            let reason = Option::<Component>::try_from_jni(env, reason)?;
+            let reason = if let Some(value) = reason {
+                infrarust_api::types::Component::try_from_jni(env, value)?
+            } else {
+                infrarust_api::types::Component::default()
+            };
+            event.set_result(infrarust_api::events::LoginResult::Denied { reason });
         }
         return Ok(());
     }
