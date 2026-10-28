@@ -12,4 +12,8 @@ bind_java_type! {
         #[allow(non_snake_case)]
         pub fn new2(hostname: InetAddress, port: jint),
     },
+    methods {
+        fn get_host_string() -> JString,
+        fn get_port() -> jint,
+    },
 }

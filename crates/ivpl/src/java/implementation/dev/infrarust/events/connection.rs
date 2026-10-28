@@ -1,5 +1,6 @@
 use infrarust_api::event::ResultedEvent;
-use jni::objects::JString;
+use ivpl_java_binding::net::inet_socket_address::InetSocketAddress;
+use jni::{objects::JString, refs::Reference, sys::jint};
 
 use crate::java::{
     ToJni, TryFromJni,
@@ -8,7 +9,7 @@ use crate::java::{
             event::{
                 connection::{
                     ConnectionHandshakeEvent, DisconnectEvent, DisconnectEventLoginStatus,
-                    LoginEvent, PostLoginEvent, PreLoginEvent,
+                    LoginEvent, PostLoginEvent, PreLoginEvent, PreTransferEvent,
                 },
                 player::ServerConnectedEvent,
             },
@@ -271,6 +272,67 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::LoginEvent> for Log
                 infrarust_api::types::Component::default()
             };
             event.set_result(infrarust_api::events::LoginResult::Denied { reason });
+        }
+        return Ok(());
+    }
+}
+
+// PreTransferEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PreTransferEvent>
+    for PreTransferEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PreTransferEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        // The origin (TransferOrigin) has no equivalent on Velocity's PreTransferEvent and is dropped.
+        let host = value
+            .host
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let address = InetSocketAddress::new(env, host, value.port as jint)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let pre_transfer_event = PreTransferEvent::new(env, player, address)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(pre_transfer_event);
+    }
+}
+
+impl<'local> ApplyEventResult<'local, infrarust_api::events::PreTransferEvent>
+    for PreTransferEvent<'local>
+{
+    fn apply_event_result(
+        &self,
+        env: &mut ::jni::Env<'local>,
+        event: &mut infrarust_api::events::PreTransferEvent,
+    ) -> jni::errors::Result<()> {
+        let result = self.get_result_1(env)?;
+        if result.is_allowed(env)? {
+            return Ok(());
+        }
+        let address = result.address(env)?;
+        if !address.is_null() {
+            let host = address.get_host_string(env)?;
+            let host = host.try_to_string(env)?;
+            let port = address.get_port(env)?;
+            event.set_result(infrarust_api::events::PreTransferResult::Redirect {
+                host,
+                port: port as u16,
+            });
+        } else {
+            // Velocity's TransferResult.denied() carries no reason, so a default Component is used.
+            event.set_result(infrarust_api::events::PreTransferResult::Denied {
+                reason: infrarust_api::types::Component::default(),
+            });
         }
         return Ok(());
     }
