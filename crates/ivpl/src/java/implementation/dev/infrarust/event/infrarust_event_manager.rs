@@ -26,7 +26,7 @@ use crate::java::{
                 PlayerClientBrandEvent, PlayerResourcePackStatusEvent, ServerConnectedEvent,
                 ServerPostConnectEvent, ServerPreConnectEvent,
             },
-            proxy::{ProxyInitializeEvent, ProxyShutdownEvent},
+            proxy::{ProxyInitializeEvent, ProxyReloadEvent, ProxyShutdownEvent},
         },
         dev::infrarust::event::{
             InfrarustEventManager, InfrarustEventManagerAPI, InfrarustEventManagerNativeInterface,
@@ -101,6 +101,10 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
                 (
                     ProxyShutdownEvent,
                     infrarust_api::events::ProxyShutdownEvent
+                ),
+                (
+                    ProxyReloadEvent,
+                    infrarust_api::events::ConfigReloadEvent
                 ),
                 (
                     ConnectionHandshakeEvent,
