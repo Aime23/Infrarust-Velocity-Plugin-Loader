@@ -4,10 +4,14 @@ use jni::{objects::JString, refs::Reference};
 use crate::java::{
     ToJni, TryFromJni,
     generated::{
-        com::velocitypowered::api::event::player::{
-            KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
-            KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
-            KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
+        com::velocitypowered::api::{
+            event::player::{
+                KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
+                KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
+                KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
+                ServerPreConnectEvent, ServerPreConnectEventServerResult,
+            },
+            proxy::server::RegisteredServer,
         },
         dev::infrarust::proxy::{InfrarustPlayer, server::InfrarustRegisteredServer},
         net::kyori::adventure::text::Component,
@@ -224,6 +228,94 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::KickedFromServerEve
             let message = result.get_message_component(env)?;
             let message = infrarust_api::types::Component::try_from_jni(env, message)?;
             event.set_result(infrarust_api::events::KickedFromServerResult::Notify { message });
+        }
+        return Ok(());
+    }
+}
+
+// ServerPreConnectEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPreConnectEvent>
+    for ServerPreConnectEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::ServerPreConnectEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let plugin_context = plugin_context_handle.into_instance();
+
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let player_registry =
+            PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
+        let config_service =
+            ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service()));
+        let server_id = value
+            .server
+            .to_string()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let original_server =
+            InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let previous_server = match &value.previous_server {
+            Some(previous_server) => {
+                let player_registry =
+                    PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
+                let config_service =
+                    ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service()));
+                let server_id = previous_server
+                    .to_string()
+                    .to_jni(env)
+                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
+                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+            }
+            None => InfrarustRegisteredServer::null(),
+        };
+
+        let event = ServerPreConnectEvent::new3(env, player, original_server, previous_server)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
+    }
+}
+
+impl<'local> ApplyEventResult<'local, infrarust_api::events::ServerPreConnectEvent>
+    for ServerPreConnectEvent<'local>
+{
+    fn apply_event_result(
+        &self,
+        env: &mut ::jni::Env<'local>,
+        event: &mut infrarust_api::events::ServerPreConnectEvent,
+    ) -> jni::errors::Result<()> {
+        let result = self.get_result_1(env)?;
+
+        if result.is_allowed(env)? {
+            let server = result.get_server(env)?;
+            let server = Option::<RegisteredServer>::try_from_jni(env, server)?;
+            if let Some(server) = server {
+                let server = InfrarustRegisteredServer::cast_local(env, server)?;
+                let server_id = server.server_id(env)?;
+                let server_id = ServerId::new(server_id.try_to_string(env)?);
+                if server_id != event.server {
+                    event.set_result(infrarust_api::events::ServerPreConnectResult::Redirect(
+                        server_id,
+                    ));
+                }
+            }
+        } else {
+            // Velocity's ServerResult.denied() carries no reason component.
+            // ServerPreConnectResult::SendToLimbo has no Velocity equivalent and cannot
+            // be expressed through ServerPreConnectEvent$ServerResult.
+            event.set_result(infrarust_api::events::ServerPreConnectResult::Denied {
+                reason: infrarust_api::types::Component::default(),
+            });
         }
         return Ok(());
     }
