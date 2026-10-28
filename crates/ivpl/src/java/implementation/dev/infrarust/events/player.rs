@@ -1,4 +1,5 @@
 use infrarust_api::{event::ResultedEvent, types::ServerId};
+use ivpl_java_binding::util::uuid::UUID;
 use jni::{objects::JString, refs::Reference};
 
 use crate::java::{
@@ -9,8 +10,9 @@ use crate::java::{
                 KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
                 KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
                 KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
-                PlayerClientBrandEvent, PlayerChooseInitialServerEvent, ServerPostConnectEvent,
-                ServerPreConnectEvent, ServerPreConnectEventServerResult,
+                PlayerClientBrandEvent, PlayerChooseInitialServerEvent,
+                PlayerResourcePackStatusEvent, PlayerResourcePackStatusEventStatus,
+                ServerPostConnectEvent, ServerPreConnectEvent, ServerPreConnectEventServerResult,
             },
             proxy::server::RegisteredServer,
         },
@@ -461,6 +463,75 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerClientBr
 
         let event = PlayerClientBrandEvent::new(env, player, brand)
             .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
+    }
+}
+
+// PlayerResourcePackStatusEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerResourcePackStatusEvent>
+    for PlayerResourcePackStatusEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PlayerResourcePackStatusEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let pack_id = match &value.pack_id {
+            Some(pack_id) => pack_id
+                .clone()
+                .to_jni(env)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?,
+            None => UUID::null(),
+        };
+
+        let status = match value.status {
+            infrarust_api::player::ResourcePackStatus::SuccessfullyLoaded => {
+                PlayerResourcePackStatusEventStatus::SUCCESSFUL(env)
+            }
+            infrarust_api::player::ResourcePackStatus::Declined => {
+                PlayerResourcePackStatusEventStatus::DECLINED(env)
+            }
+            infrarust_api::player::ResourcePackStatus::FailedDownload => {
+                PlayerResourcePackStatusEventStatus::FAILED_DOWNLOAD(env)
+            }
+            infrarust_api::player::ResourcePackStatus::Accepted => {
+                PlayerResourcePackStatusEventStatus::ACCEPTED(env)
+            }
+            infrarust_api::player::ResourcePackStatus::Downloaded => {
+                PlayerResourcePackStatusEventStatus::DOWNLOADED(env)
+            }
+            infrarust_api::player::ResourcePackStatus::InvalidUrl => {
+                PlayerResourcePackStatusEventStatus::INVALID_URL(env)
+            }
+            infrarust_api::player::ResourcePackStatus::FailedReload => {
+                PlayerResourcePackStatusEventStatus::FAILED_RELOAD(env)
+            }
+            infrarust_api::player::ResourcePackStatus::Discarded => {
+                PlayerResourcePackStatusEventStatus::DISCARDED(env)
+            }
+            // Velocity's Status enum has no "unknown" variant, so unrecognized protocol
+            // status ids are reported as DISCARDED (a terminal, neutral status).
+            _ => PlayerResourcePackStatusEventStatus::DISCARDED(env),
+        }
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        // The origin (ResourcePackOrigin: Proxy/Backend) has no equivalent on Velocity's
+        // PlayerResourcePackStatusEvent and is dropped.
+        let event = PlayerResourcePackStatusEvent::new4(
+            env,
+            player,
+            pack_id,
+            status,
+            ::jni::objects::JObject::null(),
+        )
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
         return Ok(event);
     }
 }
