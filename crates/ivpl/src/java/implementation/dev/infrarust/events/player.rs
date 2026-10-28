@@ -9,7 +9,7 @@ use crate::java::{
                 KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
                 KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
                 KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
-                PlayerChooseInitialServerEvent, ServerPreConnectEvent,
+                PlayerChooseInitialServerEvent, ServerPostConnectEvent, ServerPreConnectEvent,
                 ServerPreConnectEventServerResult,
             },
             proxy::server::RegisteredServer,
@@ -394,5 +394,45 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PlayerChooseInitial
             }
         }
         return Ok(());
+    }
+}
+
+// ServerPostConnectEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPostConnectEvent>
+    for ServerPostConnectEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::ServerPostConnectEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let plugin_context = plugin_context_handle.into_instance();
+
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let previous_server = match &value.previous_server {
+            Some(previous_server) => {
+                let player_registry =
+                    PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
+                let config_service =
+                    ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service()));
+                let server_id = previous_server
+                    .to_string()
+                    .to_jni(env)
+                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
+                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+            }
+            None => InfrarustRegisteredServer::null(),
+        };
+
+        let event = ServerPostConnectEvent::new(env, player, previous_server)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
     }
 }
