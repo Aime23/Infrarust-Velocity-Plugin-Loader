@@ -3,6 +3,7 @@ use jni::{objects::JObject, refs::Reference};
 
 use crate::java::handle::PluginContextHandle;
 
+pub mod command;
 pub mod connection;
 pub mod player;
 pub mod proxy;

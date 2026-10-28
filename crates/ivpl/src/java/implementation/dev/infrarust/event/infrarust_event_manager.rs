@@ -16,6 +16,7 @@ use jni::{
 use crate::java::{
     generated::{
         com::velocitypowered::api::event::{
+            command::CommandExecuteEvent,
             connection::{
                 DisconnectEvent, LoginEvent, PostLoginEvent, PreLoginEvent, PreTransferEvent,
             },
@@ -126,6 +127,10 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
                 (
                     PlayerChooseInitialServerEvent,
                     infrarust_api::events::PlayerChooseInitialServerEvent
+                ),
+                (
+                    CommandExecuteEvent,
+                    infrarust_api::events::CommandExecuteEvent
                 )
             ]
         );
