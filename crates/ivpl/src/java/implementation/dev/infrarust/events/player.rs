@@ -9,8 +9,8 @@ use crate::java::{
                 KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
                 KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
                 KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
-                PlayerChooseInitialServerEvent, ServerPostConnectEvent, ServerPreConnectEvent,
-                ServerPreConnectEventServerResult,
+                PlayerClientBrandEvent, PlayerChooseInitialServerEvent, ServerPostConnectEvent,
+                ServerPreConnectEvent, ServerPreConnectEventServerResult,
             },
             proxy::server::RegisteredServer,
         },
@@ -432,6 +432,34 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPostConn
         };
 
         let event = ServerPostConnectEvent::new(env, player, previous_server)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
+    }
+}
+
+// PlayerClientBrandEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerClientBrandEvent>
+    for PlayerClientBrandEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PlayerClientBrandEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let brand = value
+            .brand
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let event = PlayerClientBrandEvent::new(env, player, brand)
             .map_err(|err| TryFromInfrarustEventError::Java(err))?;
         return Ok(event);
     }
