@@ -337,3 +337,66 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PreTransferEvent>
         return Ok(());
     }
 }
+
+// ConnectionHandshakeEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConnectionHandshakeEvent>
+    for ConnectionHandshakeEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::ConnectionHandshakeEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        // Partial async bridge: Velocity's ConnectionHandshakeEvent has no result and is
+        // fired asynchronously, so the infrarust ConnectionHandshakeResult stays at its
+        // default Allow. Velocity plugins cannot deny, drop or hand off the handshake
+        // through this event.
+        // virtual_host, raw_host, port, legacy and server have no equivalent on this bridge
+        // and are dropped (the 4-arg InfrarustInboundConnection ctor passes a null virtual host).
+        let remote_addr = value
+            .remote_addr
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let protocol_version =
+            ProtocolVersion::get_protocol_version(env, value.protocol_version.raw())
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        // Velocity's ProtocolState has no TRANSFER variant: a LOGIN or TRANSFER intent moves
+        // the connection into the LOGIN state, only a STATUS intent goes to the STATUS state.
+        // The wildcard also covers future HandshakeIntent variants (the enum is
+        // #[non_exhaustive]).
+        let protocol_state = match value.intent {
+            infrarust_api::events::HandshakeIntent::Status => ProtocolState::STATUS(env),
+            _ => ProtocolState::LOGIN(env),
+        }
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let handshake_intent = match value.intent {
+            infrarust_api::events::HandshakeIntent::Status => HandshakeIntent::STATUS(env),
+            infrarust_api::events::HandshakeIntent::Transfer => HandshakeIntent::TRANSFER(env),
+            _ => HandshakeIntent::LOGIN(env),
+        }
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let inbound_connection = InfrarustInboundConnection::new(
+            env,
+            remote_addr,
+            protocol_version,
+            protocol_state,
+            handshake_intent,
+        )
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        // The generated wrappers are not Clone, so the intent is built a second time for the event.
+        let event_intent = match value.intent {
+            infrarust_api::events::HandshakeIntent::Status => HandshakeIntent::STATUS(env),
+            infrarust_api::events::HandshakeIntent::Transfer => HandshakeIntent::TRANSFER(env),
+            _ => HandshakeIntent::LOGIN(env),
+        }
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let connection_handshake_event =
+            ConnectionHandshakeEvent::new2(env, inbound_connection, event_intent)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(connection_handshake_event);
+    }
+}
