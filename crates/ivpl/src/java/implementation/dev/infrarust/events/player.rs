@@ -9,7 +9,8 @@ use crate::java::{
                 KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
                 KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
                 KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
-                ServerPreConnectEvent, ServerPreConnectEventServerResult,
+                PlayerChooseInitialServerEvent, ServerPreConnectEvent,
+                ServerPreConnectEventServerResult,
             },
             proxy::server::RegisteredServer,
         },
@@ -316,6 +317,81 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::ServerPreConnectEve
             event.set_result(infrarust_api::events::ServerPreConnectResult::Denied {
                 reason: infrarust_api::types::Component::default(),
             });
+        }
+        return Ok(());
+    }
+}
+
+// PlayerChooseInitialServerEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerChooseInitialServerEvent>
+    for PlayerChooseInitialServerEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PlayerChooseInitialServerEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let plugin_context = plugin_context_handle.into_instance();
+
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let player_registry =
+            PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
+        let config_service =
+            ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service()));
+        let server_id = value
+            .initial_server
+            .to_string()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let initial_server =
+            InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let event = PlayerChooseInitialServerEvent::new(env, player, initial_server)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
+    }
+}
+
+impl<'local> ApplyEventResult<'local, infrarust_api::events::PlayerChooseInitialServerEvent>
+    for PlayerChooseInitialServerEvent<'local>
+{
+    fn apply_event_result(
+        &self,
+        env: &mut ::jni::Env<'local>,
+        event: &mut infrarust_api::events::PlayerChooseInitialServerEvent,
+    ) -> jni::errors::Result<()> {
+        let initial_server = self.get_initial_server(env)?;
+        let initial_server = Option::<RegisteredServer>::try_from_jni(env, initial_server)?;
+
+        match initial_server {
+            Some(server) => {
+                let server = InfrarustRegisteredServer::cast_local(env, server)?;
+                let server_id = server.server_id(env)?;
+                let server_id = ServerId::new(server_id.try_to_string(env)?);
+                if server_id != event.initial_server {
+                    event.set_result(
+                        infrarust_api::events::PlayerChooseInitialServerResult::Redirect(server_id),
+                    );
+                }
+            }
+            // Velocity disconnects the player with its own "no available servers" message
+            // when the initial server is empty, so a default reason Component is used.
+            // PlayerChooseInitialServerResult::SendToLimbo has no Velocity equivalent and
+            // cannot be expressed through PlayerChooseInitialServerEvent.
+            None => {
+                event.set_result(
+                    infrarust_api::events::PlayerChooseInitialServerResult::Denied {
+                        reason: infrarust_api::types::Component::default(),
+                    },
+                );
+            }
         }
         return Ok(());
     }

@@ -18,8 +18,8 @@ use crate::java::{
         com::velocitypowered::api::event::{
             connection::{DisconnectEvent, LoginEvent, PostLoginEvent, PreLoginEvent},
             player::{
-                KickedFromServerEvent, PlayerChatEvent, ServerConnectedEvent,
-                ServerPreConnectEvent,
+                KickedFromServerEvent, PlayerChatEvent, PlayerChooseInitialServerEvent,
+                ServerConnectedEvent, ServerPreConnectEvent,
             },
             proxy::ProxyInitializeEvent,
         },
@@ -99,6 +99,10 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
                 (
                     ServerPreConnectEvent,
                     infrarust_api::events::ServerPreConnectEvent
+                ),
+                (
+                    PlayerChooseInitialServerEvent,
+                    infrarust_api::events::PlayerChooseInitialServerEvent
                 )
             ]
         );
