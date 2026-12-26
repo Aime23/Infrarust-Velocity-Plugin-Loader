@@ -15,7 +15,7 @@ pub struct VelocityPlugin {
 
 impl Plugin for VelocityPlugin {
     fn metadata(&self) -> infrarust_api::prelude::PluginMetadata {
-        return self.candidate.metadata().clone().into();
+        self.candidate.metadata().clone().into()
     }
 
     fn on_enable<'a>(
@@ -23,10 +23,10 @@ impl Plugin for VelocityPlugin {
         _ctx: &'a dyn infrarust_api::prelude::PluginContext,
     ) -> infrarust_api::prelude::BoxFuture<'a, Result<(), infrarust_api::prelude::PluginError>>
     {
-        return Box::pin(async move {
+        Box::pin(async move {
             println!("Enabled plugin {}", self.candidate.metadata().id);
             Ok(())
-        });
+        })
     }
 }
 

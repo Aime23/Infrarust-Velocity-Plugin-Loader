@@ -26,12 +26,12 @@ impl<'local> FromBytes<'local> for ByteArrayClassLoader<'local> {
 
         let value = JByteArray::new(env, bytes.len())?;
         value.set_region(env, 0, bytes)?;
-        return ByteArrayClassLoader::new(env, value, system_class_loader);
+        ByteArrayClassLoader::new(env, value, system_class_loader)
     }
 }
 
 pub fn setup_class_loader<'local>(
     env: &mut jni::Env<'local>,
 ) -> jni::errors::Result<ByteArrayClassLoader<'local>> {
-    return ByteArrayClassLoader::from_bytes(env, JAR_BYTES);
+    ByteArrayClassLoader::from_bytes(env, JAR_BYTES)
 }

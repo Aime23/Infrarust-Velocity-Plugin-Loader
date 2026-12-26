@@ -26,7 +26,7 @@ pub struct PluginCandidate {
 
 impl PluginCandidate {
     pub fn metadata(&self) -> &VelocityPluginMetadata {
-        return &self.metadata;
+        &self.metadata
     }
 
     pub fn path(&self) -> &PathBuf {
@@ -56,10 +56,10 @@ impl TryFrom<&Path> for PluginCandidate {
         let plugin_metadata: VelocityPluginMetadata = serde_json::from_reader(plugin_metadata)
             .map_err(|_| Self::Error::NotAVelocityPlugin)?;
 
-        return Ok(Self {
+        Ok(Self {
             metadata: plugin_metadata,
             path: value.to_owned(),
-        });
+        })
     }
 }
 

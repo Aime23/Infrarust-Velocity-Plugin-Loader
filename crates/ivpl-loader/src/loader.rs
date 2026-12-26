@@ -34,14 +34,14 @@ pub struct PluginLoaderVelocity {
 
 impl PluginLoader for PluginLoaderVelocity {
     fn name(&self) -> &str {
-        return "plugin-loader-velocity";
+        "plugin-loader-velocity"
     }
 
     fn discover<'a>(
         &'a self,
         plugin_dir: &'a std::path::Path,
     ) -> BoxFuture<'a, Result<Vec<PluginMetadata>, LoaderError>> {
-        return Box::pin(async move {
+        Box::pin(async move {
             let dir =
                 plugin_dir
                     .read_dir()
@@ -61,14 +61,14 @@ impl PluginLoader for PluginLoaderVelocity {
                 .collect();
 
             // We ignore any lock error because the plugin_index is not essential
-            if let Some(mut plugin_index) = self.plugin_index.lock().ok() {
+            if let Ok(mut plugin_index) = self.plugin_index.lock() {
                 for candidate in candidates {
                     plugin_index.insert(candidate.metadata().clone().id, candidate);
                 }
             }
 
-            return Ok(metadata);
-        });
+            Ok(metadata)
+        })
     }
 
     fn load<'a>(
@@ -77,7 +77,7 @@ impl PluginLoader for PluginLoaderVelocity {
         _context_factory: &'a dyn PluginContextFactory,
     ) -> BoxFuture<'a, Result<Box<dyn Plugin>, LoaderError>> {
         // TODO: Propagate error
-        return Box::pin(async move {
+        Box::pin(async move {
             let jvm = self.jvm.lock().map_err(|_err| LoaderError::LoadFailed {
                 plugin_id: plugin_id.to_owned(),
                 reason: "Unable to acquire read lock for JVM".to_owned(),
@@ -119,22 +119,22 @@ impl PluginLoader for PluginLoaderVelocity {
                     let plugin = env.new_global_ref(plugin)?;
                     return Ok(plugin);
                 }
-                return Err(CustomError {
+                Err(CustomError {
                     reason: "Java plugin instantiation error".to_owned(),
-                });
+                })
             });
             if let Ok(plugin) = plugin {
                 let ok: Box<dyn Plugin> =
                     Box::new(VelocityPlugin::new(candidate.clone(), plugin, jvm.clone()));
-                return Ok(ok);
+                Ok(ok)
             } else {
-                return Err(LoaderError::LoadFailed {
+                Err(LoaderError::LoadFailed {
                     plugin_id: plugin_id.to_owned(),
                     reason: plugin.unwrap_err().reason,
                     source: None,
-                });
+                })
             }
-        });
+        })
     }
 
     fn unload<'a>(&'a self, _plugin_id: &'a str) -> BoxFuture<'a, Result<(), LoaderError>> {
@@ -225,5 +225,11 @@ impl PluginLoaderVelocity {
             server: Mutex::new(None),
             plugin_index: Mutex::new(HashMap::new()),
         }
+    }
+}
+
+impl Default for PluginLoaderVelocity {
+    fn default() -> Self {
+        Self::new()
     }
 }
