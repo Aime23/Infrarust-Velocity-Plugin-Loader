@@ -5,6 +5,8 @@ pub mod event;
 pub mod network;
 pub mod plugin;
 pub mod proxy;
+pub mod util;
+
 
 /// Initialize all Java bindings in this module.
 ///
@@ -15,14 +17,12 @@ pub mod proxy;
 ///
 /// * `env` - The JNI environment
 /// * `loader` - The LoaderContext to use for loading classes
-pub fn jni_init(
-    env: &::jni::Env,
-    loader: &::jni::refs::LoaderContext,
-) -> ::jni::errors::Result<()> {
+pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni::errors::Result<()> {
     command::jni_init(env, loader)?;
     event::jni_init(env, loader)?;
     network::jni_init(env, loader)?;
     plugin::jni_init(env, loader)?;
     proxy::jni_init(env, loader)?;
+    util::jni_init(env, loader)?;
     Ok(())
 }

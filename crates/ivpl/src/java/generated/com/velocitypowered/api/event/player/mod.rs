@@ -194,17 +194,18 @@ bind_java_type! {
     pub GameProfileRequestEvent => "com.velocitypowered.api.event.player.GameProfileRequestEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::InboundConnection => "com.velocitypowered.api.proxy.InboundConnection",
+        crate::java::generated::com::velocitypowered::api::util::GameProfile => "com.velocitypowered.api.util.GameProfile",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::InboundConnection, arg1: "com.velocitypowered.api.util.GameProfile", arg2: jboolean),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::InboundConnection, arg1: crate::java::generated::com::velocitypowered::api::util::GameProfile, arg2: jboolean),
     },
     methods {
         fn get_connection() -> crate::java::generated::com::velocitypowered::api::proxy::InboundConnection,
-        fn get_game_profile() -> "com.velocitypowered.api.util.GameProfile",
-        fn get_original_profile() -> "com.velocitypowered.api.util.GameProfile",
+        fn get_game_profile() -> crate::java::generated::com::velocitypowered::api::util::GameProfile,
+        fn get_original_profile() -> crate::java::generated::com::velocitypowered::api::util::GameProfile,
         fn get_username() -> JString,
         fn is_online_mode() -> jboolean,
-        fn set_game_profile(arg0: "com.velocitypowered.api.util.GameProfile"),
+        fn set_game_profile(arg0: crate::java::generated::com::velocitypowered::api::util::GameProfile),
         fn to_string() -> JString,
     },
 }
@@ -560,13 +561,14 @@ bind_java_type! {
     pub PlayerSettingsChangedEvent => "com.velocitypowered.api.event.player.PlayerSettingsChangedEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::player::PlayerSettings => "com.velocitypowered.api.proxy.player.PlayerSettings",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: "com.velocitypowered.api.proxy.player.PlayerSettings"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::player::PlayerSettings),
     },
     methods {
         fn get_player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
-        fn get_player_settings() -> "com.velocitypowered.api.proxy.player.PlayerSettings",
+        fn get_player_settings() -> crate::java::generated::com::velocitypowered::api::proxy::player::PlayerSettings,
         fn to_string() -> JString,
     },
 }
@@ -618,16 +620,18 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::event::ResultedEvent => "com.velocitypowered.api.event.ResultedEvent",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventResult => "com.velocitypowered.api.event.ResultedEvent$Result",
         crate::java::generated::com::velocitypowered::api::event::player::ServerLoginPluginMessageEventResponseResult => "com.velocitypowered.api.event.player.ServerLoginPluginMessageEvent$ResponseResult",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier => "com.velocitypowered.api.proxy.messages.ChannelIdentifier",
     },
     constructors {
-        fn new(arg0: "com.velocitypowered.api.proxy.ServerConnection", arg1: "com.velocitypowered.api.proxy.messages.ChannelIdentifier", arg2: jbyte[], arg3: jint),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection, arg1: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier, arg2: jbyte[], arg3: jint),
     },
     methods {
         fn contents_as_data_stream() -> "com.google.common.io.ByteArrayDataInput",
         fn contents_as_input_stream() -> "java.io.ByteArrayInputStream",
-        fn get_connection() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn get_connection() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn get_contents() -> jbyte[],
-        fn get_identifier() -> "com.velocitypowered.api.proxy.messages.ChannelIdentifier",
+        fn get_identifier() -> crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier,
         fn get_result {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventResult,
@@ -740,10 +744,11 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::event::ResultedEvent => "com.velocitypowered.api.event.ResultedEvent",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventGenericResult => "com.velocitypowered.api.event.ResultedEvent$GenericResult",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventResult => "com.velocitypowered.api.event.ResultedEvent$Result",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
         ivpl_java_binding::util::uuid::UUID => "java.util.UUID",
     },
     constructors {
-        fn new(arg0: ivpl_java_binding::util::uuid::UUID, arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: ivpl_java_binding::util::uuid::UUID, arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn get_pack_id() -> ivpl_java_binding::util::uuid::UUID,
@@ -756,7 +761,7 @@ bind_java_type! {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventResult,
         },
-        fn get_server_connection() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn get_server_connection() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn set_result_resulted_event_generic_result {
             name = "setResult",
             sig = (arg0: crate::java::generated::com::velocitypowered::api::event::ResultedEventGenericResult),
@@ -777,9 +782,10 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::event::ResultedEvent => "com.velocitypowered.api.event.ResultedEvent",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventGenericResult => "com.velocitypowered.api.event.ResultedEvent$GenericResult",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventResult => "com.velocitypowered.api.event.ResultedEvent$Result",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
     },
     constructors {
-        fn new(arg0: "com.velocitypowered.api.proxy.player.ResourcePackInfo", arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: "com.velocitypowered.api.proxy.player.ResourcePackInfo", arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn get_provided_resource_pack() -> "com.velocitypowered.api.proxy.player.ResourcePackInfo",
@@ -793,7 +799,7 @@ bind_java_type! {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventResult,
         },
-        fn get_server_connection() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn get_server_connection() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn set_provided_resource_pack(arg0: "com.velocitypowered.api.proxy.player.ResourcePackInfo"),
         fn set_result_resulted_event_generic_result {
             name = "setResult",

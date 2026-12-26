@@ -187,6 +187,7 @@ bind_java_type! {
     },
 }
 
+
 /// Initialize all Java bindings in this module.
 ///
 /// This loads and caches JClass references and method/field IDs for all
@@ -196,10 +197,7 @@ bind_java_type! {
 ///
 /// * `env` - The JNI environment
 /// * `loader` - The LoaderContext to use for loading classes
-pub fn jni_init(
-    env: &::jni::Env,
-    loader: &::jni::refs::LoaderContext,
-) -> ::jni::errors::Result<()> {
+pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni::errors::Result<()> {
     let _ = CommandExecuteEventCommandResultAPI::get(env, loader)?;
     let _ = CommandExecuteEventInvocationInfoAPI::get(env, loader)?;
     let _ = CommandExecuteEventSignedStateAPI::get(env, loader)?;

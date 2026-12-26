@@ -148,15 +148,18 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::event::ResultedEvent => "com.velocitypowered.api.event.ResultedEvent",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventResult => "com.velocitypowered.api.event.ResultedEvent$Result",
         crate::java::generated::com::velocitypowered::api::event::connection::PluginMessageEventForwardResult => "com.velocitypowered.api.event.connection.PluginMessageEvent$ForwardResult",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier => "com.velocitypowered.api.proxy.messages.ChannelIdentifier",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSink => "com.velocitypowered.api.proxy.messages.ChannelMessageSink",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSource => "com.velocitypowered.api.proxy.messages.ChannelMessageSource",
     },
     constructors {
-        fn new(arg0: "com.velocitypowered.api.proxy.messages.ChannelMessageSource", arg1: "com.velocitypowered.api.proxy.messages.ChannelMessageSink", arg2: "com.velocitypowered.api.proxy.messages.ChannelIdentifier", arg3: jbyte[]),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSource, arg1: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSink, arg2: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier, arg3: jbyte[]),
     },
     methods {
         fn data_as_data_stream() -> "com.google.common.io.ByteArrayDataInput",
         fn data_as_input_stream() -> "java.io.ByteArrayInputStream",
         fn get_data() -> jbyte[],
-        fn get_identifier() -> "com.velocitypowered.api.proxy.messages.ChannelIdentifier",
+        fn get_identifier() -> crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier,
         fn get_result {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventResult,
@@ -166,8 +169,8 @@ bind_java_type! {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::connection::PluginMessageEventForwardResult,
         },
-        fn get_source() -> "com.velocitypowered.api.proxy.messages.ChannelMessageSource",
-        fn get_target() -> "com.velocitypowered.api.proxy.messages.ChannelMessageSink",
+        fn get_source() -> crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSource,
+        fn get_target() -> crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSink,
         fn set_result_resulted_event_result {
             name = "setResult",
             sig = (arg0: crate::java::generated::com::velocitypowered::api::event::ResultedEventResult),

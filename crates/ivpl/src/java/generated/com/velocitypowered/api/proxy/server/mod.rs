@@ -5,6 +5,7 @@ use jni::bind_java_type;
 bind_java_type! {
     pub RegisteredServer => "com.velocitypowered.api.proxy.server.RegisteredServer",
     type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSink => "com.velocitypowered.api.proxy.messages.ChannelMessageSink",
         crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo => "com.velocitypowered.api.proxy.server.ServerInfo",
         ivpl_java_binding::util::concurrent::CompletableFuture => "java.util.concurrent.CompletableFuture",
     },
@@ -19,6 +20,9 @@ bind_java_type! {
             name = "ping",
             sig = (arg0: "com.velocitypowered.api.proxy.server.PingOptions") -> ivpl_java_binding::util::concurrent::CompletableFuture,
         },
+    },
+    is_instance_of = {
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSink,
     },
 }
 
@@ -48,6 +52,146 @@ bind_java_type! {
     },
 }
 
+bind_java_type! {
+    pub ServerPingBuilder => "com.velocitypowered.api.proxy.server.ServerPing$Builder",
+    type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPing => "com.velocitypowered.api.proxy.server.ServerPing",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder => "com.velocitypowered.api.proxy.server.ServerPing$Builder",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingSamplePlayer => "com.velocitypowered.api.proxy.server.ServerPing$SamplePlayer",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion => "com.velocitypowered.api.proxy.server.ServerPing$Version",
+        crate::java::generated::com::velocitypowered::api::util::Favicon => "com.velocitypowered.api.util.Favicon",
+        ivpl_java_binding::util::optional::Optional => "java.util.Optional",
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+    },
+    constructors {
+        fn new(),
+    },
+    methods {
+        fn build() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPing,
+        fn clear_favicon() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn clear_mods() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn clear_sample_players() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn description(arg0: crate::java::generated::net::kyori::adventure::text::Component) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn favicon(arg0: crate::java::generated::com::velocitypowered::api::util::Favicon) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn get_description_component() -> ivpl_java_binding::util::optional::Optional,
+        fn get_favicon() -> ivpl_java_binding::util::optional::Optional,
+        fn get_maximum_players() -> jint,
+        fn get_mod_type() -> JString,
+        fn get_mods() -> JList,
+        fn get_online_players() -> jint,
+        fn get_sample_players() -> JList,
+        fn get_version() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion,
+        fn maximum_players(arg0: jint) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn mod_type(arg0: JString) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        #[allow(non_snake_case)]
+        fn mods_mod_info_mod_1d {
+            name = "mods",
+            sig = (arg0: "com.velocitypowered.api.util.ModInfo$Mod"[]) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        },
+        fn mods_mod_info {
+            name = "mods",
+            sig = (arg0: "com.velocitypowered.api.util.ModInfo") -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        },
+        fn not_mod_compatible() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn null_players() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn online_players(arg0: jint) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        #[allow(non_snake_case)]
+        fn sample_players_server_ping_sample_player_1d {
+            name = "samplePlayers",
+            sig = (arg0: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingSamplePlayer[]) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        },
+        fn sample_players_collection {
+            name = "samplePlayers",
+            sig = (arg0: JCollection) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        },
+        fn to_string() -> JString,
+        fn version(arg0: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion) -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+    },
+}
+
+bind_java_type! {
+    pub ServerPingPlayers => "com.velocitypowered.api.proxy.server.ServerPing$Players",
+    constructors {
+        fn new(arg0: jint, arg1: jint, arg2: JList),
+    },
+    methods {
+        fn equals(arg0: JObject) -> jboolean,
+        fn get_max() -> jint,
+        fn get_online() -> jint,
+        fn get_sample() -> JList,
+        fn hash_code() -> jint,
+        fn to_string() -> JString,
+    },
+}
+
+bind_java_type! {
+    pub ServerPingSamplePlayer => "com.velocitypowered.api.proxy.server.ServerPing$SamplePlayer",
+    type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingSamplePlayer => "com.velocitypowered.api.proxy.server.ServerPing$SamplePlayer",
+        ivpl_java_binding::util::uuid::UUID => "java.util.UUID",
+    },
+    constructors {
+        fn new(arg0: JString, arg1: ivpl_java_binding::util::uuid::UUID),
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static ANONYMOUS {
+            sig = crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingSamplePlayer,
+            get = ANONYMOUS,
+        },
+    },
+    methods {
+        fn equals(arg0: JObject) -> jboolean,
+        fn get_id() -> ivpl_java_binding::util::uuid::UUID,
+        fn get_name() -> JString,
+        fn hash_code() -> jint,
+        fn to_string() -> JString,
+    },
+}
+
+bind_java_type! {
+    pub ServerPingVersion => "com.velocitypowered.api.proxy.server.ServerPing$Version",
+    constructors {
+        fn new(arg0: jint, arg1: JString),
+    },
+    methods {
+        fn equals(arg0: JObject) -> jboolean,
+        fn get_name() -> JString,
+        fn get_protocol() -> jint,
+        fn hash_code() -> jint,
+        fn to_string() -> JString,
+    },
+}
+
+bind_java_type! {
+    pub ServerPing => "com.velocitypowered.api.proxy.server.ServerPing",
+    type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder => "com.velocitypowered.api.proxy.server.ServerPing$Builder",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingPlayers => "com.velocitypowered.api.proxy.server.ServerPing$Players",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion => "com.velocitypowered.api.proxy.server.ServerPing$Version",
+        crate::java::generated::com::velocitypowered::api::util::Favicon => "com.velocitypowered.api.util.Favicon",
+        ivpl_java_binding::util::optional::Optional => "java.util.Optional",
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+    },
+    constructors {
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion, arg1: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingPlayers, arg2: crate::java::generated::net::kyori::adventure::text::Component, arg3: crate::java::generated::com::velocitypowered::api::util::Favicon),
+        #[allow(non_snake_case)]
+        fn new5(arg0: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion, arg1: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingPlayers, arg2: crate::java::generated::net::kyori::adventure::text::Component, arg3: crate::java::generated::com::velocitypowered::api::util::Favicon, arg4: "com.velocitypowered.api.util.ModInfo"),
+    },
+    methods {
+        fn as_builder() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        static fn builder() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingBuilder,
+        fn equals(arg0: JObject) -> jboolean,
+        fn get_description_component() -> crate::java::generated::net::kyori::adventure::text::Component,
+        fn get_favicon() -> ivpl_java_binding::util::optional::Optional,
+        fn get_modinfo() -> ivpl_java_binding::util::optional::Optional,
+        fn get_players() -> ivpl_java_binding::util::optional::Optional,
+        fn get_version() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPingVersion,
+        fn hash_code() -> jint,
+        fn to_string() -> JString,
+    },
+}
+
 
 /// Initialize all Java bindings in this module.
 ///
@@ -61,5 +205,10 @@ bind_java_type! {
 pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni::errors::Result<()> {
     let _ = RegisteredServerAPI::get(env, loader)?;
     let _ = ServerInfoAPI::get(env, loader)?;
+    let _ = ServerPingBuilderAPI::get(env, loader)?;
+    let _ = ServerPingPlayersAPI::get(env, loader)?;
+    let _ = ServerPingSamplePlayerAPI::get(env, loader)?;
+    let _ = ServerPingVersionAPI::get(env, loader)?;
+    let _ = ServerPingAPI::get(env, loader)?;
     Ok(())
 }

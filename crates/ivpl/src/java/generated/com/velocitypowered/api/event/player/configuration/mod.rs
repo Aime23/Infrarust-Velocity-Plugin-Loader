@@ -6,15 +6,16 @@ bind_java_type! {
     pub PlayerConfigurationEvent => "com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn equals(arg0: JObject) -> jboolean,
         fn hash_code() -> jint,
         fn player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
-        fn server() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn server() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn to_string() -> JString,
     },
 }
@@ -23,15 +24,16 @@ bind_java_type! {
     pub PlayerEnterConfigurationEvent => "com.velocitypowered.api.event.player.configuration.PlayerEnterConfigurationEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn equals(arg0: JObject) -> jboolean,
         fn hash_code() -> jint,
         fn player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
-        fn server() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn server() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn to_string() -> JString,
     },
 }
@@ -40,15 +42,16 @@ bind_java_type! {
     pub PlayerEnteredConfigurationEvent => "com.velocitypowered.api.event.player.configuration.PlayerEnteredConfigurationEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn equals(arg0: JObject) -> jboolean,
         fn hash_code() -> jint,
         fn player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
-        fn server() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn server() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn to_string() -> JString,
     },
 }
@@ -57,15 +60,16 @@ bind_java_type! {
     pub PlayerFinishConfigurationEvent => "com.velocitypowered.api.event.player.configuration.PlayerFinishConfigurationEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn equals(arg0: JObject) -> jboolean,
         fn hash_code() -> jint,
         fn player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
-        fn server() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn server() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn to_string() -> JString,
     },
 }
@@ -74,15 +78,16 @@ bind_java_type! {
     pub PlayerFinishedConfigurationEvent => "com.velocitypowered.api.event.player.configuration.PlayerFinishedConfigurationEvent",
     type_map = {
         crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: "com.velocitypowered.api.proxy.ServerConnection"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::ServerConnection),
     },
     methods {
         fn equals(arg0: JObject) -> jboolean,
         fn hash_code() -> jint,
         fn player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
-        fn server() -> "com.velocitypowered.api.proxy.ServerConnection",
+        fn server() -> crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
         fn to_string() -> JString,
     },
 }

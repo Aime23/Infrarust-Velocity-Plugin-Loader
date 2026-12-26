@@ -53,13 +53,14 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::event::ResultedEventGenericResult => "com.velocitypowered.api.event.ResultedEvent$GenericResult",
         crate::java::generated::com::velocitypowered::api::event::ResultedEventResult => "com.velocitypowered.api.event.ResultedEvent$Result",
         crate::java::generated::com::velocitypowered::api::proxy::InboundConnection => "com.velocitypowered.api.proxy.InboundConnection",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerPing => "com.velocitypowered.api.proxy.server.ServerPing",
     },
     constructors {
-        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::InboundConnection, arg1: "com.velocitypowered.api.proxy.server.ServerPing"),
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::InboundConnection, arg1: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPing),
     },
     methods {
         fn get_connection() -> crate::java::generated::com::velocitypowered::api::proxy::InboundConnection,
-        fn get_ping() -> "com.velocitypowered.api.proxy.server.ServerPing",
+        fn get_ping() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerPing,
         fn get_result {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventGenericResult,
@@ -69,7 +70,7 @@ bind_java_type! {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventResult,
         },
-        fn set_ping(arg0: "com.velocitypowered.api.proxy.server.ServerPing"),
+        fn set_ping(arg0: crate::java::generated::com::velocitypowered::api::proxy::server::ServerPing),
         fn set_result_resulted_event_generic_result {
             name = "setResult",
             sig = (arg0: crate::java::generated::com::velocitypowered::api::event::ResultedEventGenericResult),

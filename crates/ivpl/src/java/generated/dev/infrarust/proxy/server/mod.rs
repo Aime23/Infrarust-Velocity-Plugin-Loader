@@ -5,6 +5,8 @@ use jni::bind_java_type;
 bind_java_type! {
     pub InfrarustRegisteredServer => "dev.infrarust.proxy.server.InfrarustRegisteredServer",
     type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier => "com.velocitypowered.api.proxy.messages.ChannelIdentifier",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::PluginMessageEncoder => "com.velocitypowered.api.proxy.messages.PluginMessageEncoder",
         crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer => "com.velocitypowered.api.proxy.server.RegisteredServer",
         crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo => "com.velocitypowered.api.proxy.server.ServerInfo",
         crate::java::generated::dev::infrarust::NativeFinalize => "dev.infrarust.NativeFinalize",
@@ -47,12 +49,12 @@ bind_java_type! {
         #[allow(non_snake_case)]
         fn send_plugin_message2_byte_1d {
             name = "sendPluginMessage",
-            sig = (arg0: "com.velocitypowered.api.proxy.messages.ChannelIdentifier", arg1: jbyte[]) -> jboolean,
+            sig = (arg0: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier, arg1: jbyte[]) -> jboolean,
         },
         #[allow(non_snake_case)]
         fn send_plugin_message2_plugin_message_encoder {
             name = "sendPluginMessage",
-            sig = (arg0: "com.velocitypowered.api.proxy.messages.ChannelIdentifier", arg1: "com.velocitypowered.api.proxy.messages.PluginMessageEncoder") -> jboolean,
+            sig = (arg0: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier, arg1: crate::java::generated::com::velocitypowered::api::proxy::messages::PluginMessageEncoder) -> jboolean,
         },
     },
     native_methods {
@@ -79,6 +81,41 @@ bind_java_type! {
     },
 }
 
+bind_java_type! {
+    pub InfrarustServerConnection => "dev.infrarust.proxy.server.InfrarustServerConnection",
+    type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection => "com.velocitypowered.api.proxy.ServerConnection",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier => "com.velocitypowered.api.proxy.messages.ChannelIdentifier",
+        crate::java::generated::com::velocitypowered::api::proxy::messages::PluginMessageEncoder => "com.velocitypowered.api.proxy.messages.PluginMessageEncoder",
+        crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer => "com.velocitypowered.api.proxy.server.RegisteredServer",
+        crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo => "com.velocitypowered.api.proxy.server.ServerInfo",
+        ivpl_java_binding::util::optional::Optional => "java.util.Optional",
+    },
+    constructors {
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer, arg1: crate::java::generated::com::velocitypowered::api::proxy::Player),
+    },
+    methods {
+        fn get_player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
+        fn get_previous_server() -> ivpl_java_binding::util::optional::Optional,
+        fn get_server() -> crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer,
+        fn get_server_info() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo,
+        #[allow(non_snake_case)]
+        fn send_plugin_message2_byte_1d {
+            name = "sendPluginMessage",
+            sig = (arg0: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier, arg1: jbyte[]) -> jboolean,
+        },
+        #[allow(non_snake_case)]
+        fn send_plugin_message2_plugin_message_encoder {
+            name = "sendPluginMessage",
+            sig = (arg0: crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelIdentifier, arg1: crate::java::generated::com::velocitypowered::api::proxy::messages::PluginMessageEncoder) -> jboolean,
+        },
+    },
+    is_instance_of = {
+        crate::java::generated::com::velocitypowered::api::proxy::ServerConnection,
+    },
+}
+
 
 /// Initialize all Java bindings in this module.
 ///
@@ -91,5 +128,6 @@ bind_java_type! {
 /// * `loader` - The LoaderContext to use for loading classes
 pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni::errors::Result<()> {
     let _ = InfrarustRegisteredServerAPI::get(env, loader)?;
+    let _ = InfrarustServerConnectionAPI::get(env, loader)?;
     Ok(())
 }
