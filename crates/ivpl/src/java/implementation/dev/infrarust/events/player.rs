@@ -12,7 +12,8 @@ use crate::java::{
                 KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
                 PlayerClientBrandEvent, PlayerChooseInitialServerEvent,
                 PlayerResourcePackStatusEvent, PlayerResourcePackStatusEventStatus,
-                ServerPostConnectEvent, ServerPreConnectEvent, ServerPreConnectEventServerResult,
+                PlayerSettingsChangedEvent, ServerPostConnectEvent, ServerPreConnectEvent,
+                ServerPreConnectEventServerResult,
             },
             proxy::server::RegisteredServer,
         },
@@ -532,6 +533,61 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerResource
             ::jni::objects::JObject::null(),
         )
         .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
+    }
+}
+
+// PlayerSettingsChangedEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerSettingsChangedEvent>
+    for PlayerSettingsChangedEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PlayerSettingsChangedEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let locale = value
+            .settings
+            .locale
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let chat_mode = format!("{:?}", value.settings.chat_mode)
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let main_hand = format!("{:?}", value.settings.main_hand)
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let particle_status = format!("{:?}", value.settings.particle_status)
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let settings = InfrarustPlayerSettings::new(
+            env,
+            locale,
+            value.settings.view_distance as i8,
+            chat_mode,
+            value.settings.chat_colors,
+            value.settings.skin_parts.bits() as i8,
+            main_hand,
+            value.settings.text_filtering,
+            value.settings.allow_listing,
+            particle_status,
+        )
+        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let event = PlayerSettingsChangedEvent::new(env, player, settings)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        return Ok(event);
+    }
+}
         return Ok(event);
     }
 }
