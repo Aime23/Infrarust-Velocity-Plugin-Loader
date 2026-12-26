@@ -16,3 +16,6 @@ log = "0.4.33"
 
 [dev-dependencies]
 serial_test.workspace = true
+
+[lints]
+workspace = true

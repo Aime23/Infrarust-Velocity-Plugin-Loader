@@ -10,3 +10,6 @@ rust-version.workspace = true
 ivpl-java-binding.workspace = true
 ivpl-java-classloader.workspace = true
 jni.workspace = true
+
+[lints]
+workspace = true

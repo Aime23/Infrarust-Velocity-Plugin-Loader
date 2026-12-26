@@ -10,3 +10,6 @@ authors.workspace = true
 jni.workspace = true
 [build-dependencies]
 javac = "0.1.2"
+
+[lints]
+workspace = true
