@@ -19,10 +19,10 @@ struct HandleMetadata {
 
 impl HandleMetadata {
     pub fn of<T: 'static>() -> Self {
-        return Self {
+        Self {
             type_id: TypeId::of::<T>(),
             type_name: any::type_name::<T>(),
-        };
+        }
     }
 }
 
@@ -39,7 +39,7 @@ impl Handle {
             .expect("Unable to acquire write lock for HANDLE_MEMORY")
             .insert(handle.0, metadata);
 
-        return handle;
+        handle
     }
 
     pub fn into<T: Sized + 'static>(self) -> ManuallyDrop<&'static mut T> {
@@ -58,7 +58,7 @@ impl Handle {
                 }
                 assert_ne!(self.0, 0, "Invalid handle value");
                 let ptr = self.0 as *mut T;
-                return unsafe { ManuallyDrop::new(&mut *ptr) };
+                unsafe { ManuallyDrop::new(&mut *ptr) }
             }
             None => panic!("Tried to cast an unknown handle in {}", cast_type_name),
         }
@@ -78,12 +78,11 @@ impl Handle {
                     )
                 }
                 lock.remove(&self.0);
-                if let Err(_) = panic::catch_unwind(|| {
+                if panic::catch_unwind(|| {
                     let _ = self.0 as *mut T;
-                }) {
+                }).is_err() {
                     println!("Unable to deallocate an handle of type {}", cast_type_name);
                 }
-                return;
             }
             None => panic!("Tried to cast an unknown handle in {}", cast_type_name),
         }

@@ -16,8 +16,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ProxyInitializ
         plugin_context_handle: PluginContextHandle,
     ) -> Result<Self, TryFromInfrarustEventError> {
         let pre_login_event =
-            ProxyInitializeEvent::new(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(pre_login_event);
+            ProxyInitializeEvent::new(env).map_err(TryFromInfrarustEventError::Java)?;
+        Ok(pre_login_event)
     }
 }
 
@@ -31,8 +31,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ProxyShutdownE
         plugin_context_handle: PluginContextHandle,
     ) -> Result<Self, TryFromInfrarustEventError> {
         let proxy_shutdown_event =
-            ProxyShutdownEvent::new(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(proxy_shutdown_event);
+            ProxyShutdownEvent::new(env).map_err(TryFromInfrarustEventError::Java)?;
+        Ok(proxy_shutdown_event)
     }
 }
 
@@ -48,7 +48,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConfigReloadEv
         // Partial bridge: the infrarust ConfigReloadEvent's provider/added/removed/updated
         // server lists have no equivalent on Velocity's ProxyReloadEvent and are dropped.
         let proxy_reload_event =
-            ProxyReloadEvent::new(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(proxy_reload_event);
+            ProxyReloadEvent::new(env).map_err(TryFromInfrarustEventError::Java)?;
+        Ok(proxy_reload_event)
     }
 }

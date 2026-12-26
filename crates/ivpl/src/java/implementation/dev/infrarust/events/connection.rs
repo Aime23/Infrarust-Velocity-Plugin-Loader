@@ -45,7 +45,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerConnecte
             .ok_or(TryFromInfrarustEventError::MissingPlayer(value.player_id()))?;
         let player = player
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let player_registry =
             PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
@@ -55,10 +55,10 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerConnecte
             .server
             .to_string()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let registered_server =
             InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
 
         let previous_server = match &value.previous_server {
             Some(previous_server) => {
@@ -69,17 +69,17 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerConnecte
                 let server_id = previous_server
                     .to_string()
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
             }
             None => InfrarustRegisteredServer::null(),
         };
 
         let server_connected_event =
             ServerConnectedEvent::new(env, player, registered_server, previous_server)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(server_connected_event);
+                .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(server_connected_event)
     }
 }
 
@@ -98,7 +98,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::DisconnectEven
             .ok_or(TryFromInfrarustEventError::MissingPlayer(value.player_id()))?;
         let player = player
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         // Mirror Velocity's own teardown logic (ConnectedPlayer#teardown): a session that
         // ended on its own reports SUCCESSFUL_LOGIN once the player reached a server and
@@ -115,11 +115,11 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::DisconnectEven
             }
             _ => DisconnectEventLoginStatus::CANCELLED_BY_PROXY(env),
         }
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         let disconnect_event = DisconnectEvent::new(env, player, login_status)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(disconnect_event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(disconnect_event)
     }
 }
 
@@ -139,7 +139,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PostLoginEvent
 
         let player = player
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         // let player = match player {
         //     Some(p) => p
@@ -149,8 +149,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PostLoginEvent
         // };
 
         let post_login_event = PostLoginEvent::new(env, player)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(post_login_event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(post_login_event)
     }
 }
 
@@ -167,25 +167,25 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PreLoginEvent>
         let plugin_context = plugin_context_handle.into_instance();
 
         let username = JString::from_str(env, &value.profile.username)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let uuid = &value
             .profile
             .uuid
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let inet_socket_address = value
             .remote_addr
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let protocol_version = value
             .protocol_version
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let protocol_state =
-            ProtocolState::LOGIN(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            ProtocolState::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
         let handshake_intent =
-            HandshakeIntent::LOGIN(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            HandshakeIntent::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
 
         let inbound_connection = InfrarustInboundConnection::new(
             env,
@@ -194,11 +194,11 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PreLoginEvent>
             protocol_state,
             handshake_intent,
         )
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         let pre_login_event = PreLoginEvent::new3(env, inbound_connection, username, uuid)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(pre_login_event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(pre_login_event)
     }
 }
 
@@ -229,7 +229,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PreLoginEvent>
         } else if is_force_online_mode {
             event.set_result(infrarust_api::events::PreLoginResult::ForceOnline);
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -248,11 +248,11 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::LoginEvent>
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let login_event = LoginEvent::new(env, player)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(login_event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(login_event)
     }
 }
 
@@ -273,7 +273,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::LoginEvent> for Log
             };
             event.set_result(infrarust_api::events::LoginResult::Denied { reason });
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -291,19 +291,19 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PreTransferEve
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         // The origin (TransferOrigin) has no equivalent on Velocity's PreTransferEvent and is dropped.
         let host = value
             .host
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let address = InetSocketAddress::new(env, host, value.port as jint)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let pre_transfer_event = PreTransferEvent::new(env, player, address)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(pre_transfer_event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(pre_transfer_event)
     }
 }
 
@@ -334,7 +334,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PreTransferEvent>
                 reason: infrarust_api::types::Component::default(),
             });
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -357,10 +357,10 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConnectionHand
         let remote_addr = value
             .remote_addr
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let protocol_version =
             ProtocolVersion::get_protocol_version(env, value.protocol_version.raw())
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
         // Velocity's ProtocolState has no TRANSFER variant: a LOGIN or TRANSFER intent moves
         // the connection into the LOGIN state, only a STATUS intent goes to the STATUS state.
         // The wildcard also covers future HandshakeIntent variants (the enum is
@@ -369,13 +369,13 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConnectionHand
             infrarust_api::events::HandshakeIntent::Status => ProtocolState::STATUS(env),
             _ => ProtocolState::LOGIN(env),
         }
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
         let handshake_intent = match value.intent {
             infrarust_api::events::HandshakeIntent::Status => HandshakeIntent::STATUS(env),
             infrarust_api::events::HandshakeIntent::Transfer => HandshakeIntent::TRANSFER(env),
             _ => HandshakeIntent::LOGIN(env),
         }
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         let inbound_connection = InfrarustInboundConnection::new(
             env,
@@ -384,7 +384,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConnectionHand
             protocol_state,
             handshake_intent,
         )
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         // The generated wrappers are not Clone, so the intent is built a second time for the event.
         let event_intent = match value.intent {
@@ -392,11 +392,11 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConnectionHand
             infrarust_api::events::HandshakeIntent::Transfer => HandshakeIntent::TRANSFER(env),
             _ => HandshakeIntent::LOGIN(env),
         }
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         let connection_handshake_event =
             ConnectionHandshakeEvent::new2(env, inbound_connection, event_intent)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(connection_handshake_event);
+                .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(connection_handshake_event)
     }
 }

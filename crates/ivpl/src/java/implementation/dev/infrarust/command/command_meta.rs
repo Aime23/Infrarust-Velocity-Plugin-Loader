@@ -16,7 +16,7 @@ impl<'local> CommandMeta<'local> {
         let name = aliases.get_element(env, 0)?;
         let name = env.cast_local::<JString>(name)?;
         let name = name.try_to_string(env)?;
-        return Ok(name);
+        Ok(name)
     }
 
     pub fn aliases<'env_local>(
@@ -33,6 +33,6 @@ impl<'local> CommandMeta<'local> {
             let element = String::try_from_jni(env, element)?;
             out.push(element);
         }
-        return Ok(out);
+        Ok(out)
     }
 }

@@ -7,6 +7,7 @@ use ivpl::java::generated::com::velocitypowered::api::plugin::PluginContainer;
 
 use crate::plugin::plugin_candidate::PluginCandidate;
 
+#[allow(dead_code)]
 pub struct VelocityPlugin {
     candidate: PluginCandidate,
     java_plugin: Global<PluginContainer<'static>>,

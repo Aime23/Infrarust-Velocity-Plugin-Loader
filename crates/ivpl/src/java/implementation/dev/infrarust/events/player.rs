@@ -43,7 +43,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ChatMessageEve
         let plugin_context = plugin_context_handle.into_instance();
 
         let username = JString::from_str(env, &value.message)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let player = plugin_context
             .player_registry()
@@ -51,11 +51,11 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ChatMessageEve
             .ok_or(TryFromInfrarustEventError::MissingPlayer(value.player_id()))?;
         let player = player
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let pre_login_event = PlayerChatEvent::new(env, player, username)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(pre_login_event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(pre_login_event)
     }
 }
 
@@ -77,7 +77,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::ChatMessageEvent>
         if !result.is_allowed(env)? {
             event.deny(infrarust_api::types::Component::default());
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -103,23 +103,23 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::KickedFromServ
             .ok_or(TryFromInfrarustEventError::MissingPlayer(value.player_id()))?;
         let player = player
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let server_id = value
             .server
             .to_string()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let registered_server =
             InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
 
         let reason = value
             .reason
             .clone()
             .unwrap_or_default()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         // Reflect the default result chosen by the proxy so Java listeners see the pending
         // action. KickedFromServerResult::SendToLimbo has no Velocity equivalent and falls
@@ -131,9 +131,9 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::KickedFromServ
                     .unwrap_or_else(|| value.reason.clone().unwrap_or_default());
                 let reason = reason
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 KickedFromServerEventDisconnectPlayer::create(env, &reason)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
                     .into()
             }
             infrarust_api::events::KickedFromServerResult::Redirect(server) => {
@@ -144,33 +144,33 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::KickedFromServ
                 let server_id = server
                     .to_string()
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 let registered_server = InfrarustRegisteredServer::new(
                     env,
                     player_registry,
                     config_service,
                     server_id,
                 )
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
                 KickedFromServerEventRedirectPlayer::create(env, &registered_server)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
             }
             infrarust_api::events::KickedFromServerResult::Notify { message } => {
                 let message = message
                     .clone()
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 KickedFromServerEventNotify::create(env, &message)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
                     .into()
             }
             _ => {
                 let reason = value.reason.clone().unwrap_or_default();
                 let reason = reason
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 KickedFromServerEventDisconnectPlayer::create(env, &reason)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
                     .into()
             }
         };
@@ -183,8 +183,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::KickedFromServ
             value.during_connect,
             &result,
         )
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+        .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -237,7 +237,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::KickedFromServerEve
             let message = infrarust_api::types::Component::try_from_jni(env, message)?;
             event.set_result(infrarust_api::events::KickedFromServerResult::Notify { message });
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -257,7 +257,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPreConne
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let player_registry =
             PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
@@ -267,10 +267,10 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPreConne
             .server
             .to_string()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let original_server =
             InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
 
         let previous_server = match &value.previous_server {
             Some(previous_server) => {
@@ -281,16 +281,16 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPreConne
                 let server_id = previous_server
                     .to_string()
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
             }
             None => InfrarustRegisteredServer::null(),
         };
 
         let event = ServerPreConnectEvent::new3(env, player, original_server, previous_server)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -325,7 +325,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::ServerPreConnectEve
                 reason: infrarust_api::types::Component::default(),
             });
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -345,7 +345,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerChooseIn
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let player_registry =
             PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
@@ -355,14 +355,14 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerChooseIn
             .initial_server
             .to_string()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let initial_server =
             InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
 
         let event = PlayerChooseInitialServerEvent::new(env, player, initial_server)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -400,7 +400,7 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PlayerChooseInitial
                 );
             }
         }
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -420,7 +420,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPostConn
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let previous_server = match &value.previous_server {
             Some(previous_server) => {
@@ -431,16 +431,16 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ServerPostConn
                 let server_id = previous_server
                     .to_string()
                     .to_jni(env)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                    .map_err(TryFromInfrarustEventError::Java)?;
                 InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
-                    .map_err(|err| TryFromInfrarustEventError::Java(err))?
+                    .map_err(TryFromInfrarustEventError::Java)?
             }
             None => InfrarustRegisteredServer::null(),
         };
 
         let event = ServerPostConnectEvent::new(env, player, previous_server)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -458,17 +458,17 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerClientBr
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let brand = value
             .brand
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let event = PlayerClientBrandEvent::new(env, player, brand)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -486,13 +486,12 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerResource
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let pack_id = match &value.pack_id {
-            Some(pack_id) => pack_id
-                .clone()
+            Some(pack_id) => (*pack_id)
                 .to_jni(env)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?,
+                .map_err(TryFromInfrarustEventError::Java)?,
             None => UUID::null(),
         };
 
@@ -525,7 +524,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerResource
             // status ids are reported as DISCARDED (a terminal, neutral status).
             _ => PlayerResourcePackStatusEventStatus::DISCARDED(env),
         }
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         // The origin (ResourcePackOrigin: Proxy/Backend) has no equivalent on Velocity's
         // PlayerResourcePackStatusEvent and is dropped.
@@ -536,8 +535,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerResource
             status,
             ::jni::objects::JObject::null(),
         )
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+        .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -555,23 +554,23 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerSettings
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let locale = value
             .settings
             .locale
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let chat_mode = format!("{:?}", value.settings.chat_mode)
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let main_hand = format!("{:?}", value.settings.main_hand)
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let particle_status = format!("{:?}", value.settings.particle_status)
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let settings = InfrarustPlayerSettings::new(
             env,
@@ -585,11 +584,11 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerSettings
             value.settings.allow_listing,
             particle_status,
         )
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
 
         let event = PlayerSettingsChangedEvent::new(env, player, settings)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -607,26 +606,26 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerChannelR
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         // Velocity's event has no direction, so the infrarust PacketDirection is dropped.
-        let channels = ArrayList::new(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        let channels = ArrayList::new(env).map_err(TryFromInfrarustEventError::Java)?;
         for channel in &value.channels {
             let channel = channel
                 .clone()
                 .to_jni(env)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
             let channel = InfrarustChannelIdentifier::new(env, channel)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
             channels
                 .add(env, channel)
-                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+                .map_err(TryFromInfrarustEventError::Java)?;
         }
         let channels = JList::cast_local(env, channels)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let event = PlayerChannelRegisterEvent::new(env, player, channels)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }

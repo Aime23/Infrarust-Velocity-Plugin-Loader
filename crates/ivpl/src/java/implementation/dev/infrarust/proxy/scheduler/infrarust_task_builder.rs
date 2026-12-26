@@ -15,7 +15,7 @@ impl InfrarustTaskBuilderNativeInterface for InfrarustTaskBuilderAPI {
         let scheduler_service_handle = SchedulerServiceHandle::from_instance(
             this.scheduler_handle(env)?.into_instance().clone(),
         );
-        return Ok(scheduler_service_handle.into());
+        Ok(scheduler_service_handle.into())
     }
 
     fn native_finalize<'local>(
@@ -23,7 +23,7 @@ impl InfrarustTaskBuilderNativeInterface for InfrarustTaskBuilderAPI {
         this: InfrarustTaskBuilder<'local>,
     ) -> ::std::result::Result<(), Self::Error> {
         this.scheduler_handle(env)?.delete_handle();
-        return Ok(());
+        Ok(())
     }
 
 }

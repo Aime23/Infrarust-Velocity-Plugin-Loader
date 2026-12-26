@@ -30,9 +30,9 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::CommandExecute
             .player
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let command_source = CommandSource::cast_local(env, player)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         // The command is stored without the leading slash, matching Velocity's "command
         // without first slash". The server (Option<ServerId>) has no equivalent on
         // Velocity's CommandExecuteEvent and is dropped.
@@ -40,7 +40,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::CommandExecute
             .command
             .clone()
             .to_jni(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         // Infrarust only exposes a signed bool, so SIGNED_WITHOUT_ARGS and UNSUPPORTED are
         // not distinguishable; signed commands are reported as SIGNED_WITH_ARGS and
         // unsigned ones as UNSIGNED.
@@ -49,16 +49,16 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::CommandExecute
         } else {
             CommandExecuteEventSignedState::UNSIGNED(env)
         }
-        .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        .map_err(TryFromInfrarustEventError::Java)?;
         // The invocation source is always a player here.
         let source = CommandExecuteEventSource::PLAYER(env)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
         let invocation_info = CommandExecuteEventInvocationInfo::new(env, signed_state, source)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            .map_err(TryFromInfrarustEventError::Java)?;
 
         let event = CommandExecuteEvent::new3(env, command_source, command, invocation_info)
-            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
-        return Ok(event);
+            .map_err(TryFromInfrarustEventError::Java)?;
+        Ok(event)
     }
 }
 
@@ -92,6 +92,6 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::CommandExecuteEvent
         }
         // Velocity's CommandResult.denied() carries no reason.
         event.set_result(infrarust_api::events::CommandExecuteResult::Deny { reason: None });
-        return Ok(());
+        Ok(())
     }
 }

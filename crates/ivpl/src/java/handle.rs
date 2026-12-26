@@ -54,9 +54,9 @@ impl From<i64> for TaskHandle {
     }
 }
 
-impl Into<i64> for TaskHandle {
-    fn into(self) -> i64 {
-        self.0.as_u64() as i64
+impl From<TaskHandle> for i64 {
+    fn from(val: TaskHandle) -> Self {
+        val.0.as_u64() as i64
     }
 }
 

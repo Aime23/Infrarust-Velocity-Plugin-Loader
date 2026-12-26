@@ -41,7 +41,7 @@ where
             let element = T::try_from_jni(env, element)?;
             out.push(element);
         }
-        return Ok(out);
+        Ok(out)
     }
 }
 
@@ -57,7 +57,7 @@ where
             let obj = item.to_jni(env)?;
             array_list.set_element(env, index, obj)?;
         }
-        return Ok(array_list);
+        Ok(array_list)
     }
 }
 
@@ -68,7 +68,7 @@ impl<'local> ToJni<'local> for Vec<JObject<'local>> {
         for (index, item) in self.into_iter().enumerate() {
             array_list.set_element(env, index, item)?;
         }
-        return Ok(array_list);
+        Ok(array_list)
     }
 }
 
@@ -94,7 +94,7 @@ where
         for (index, item) in self.into_iter().enumerate() {
             array_list.set_element(env, index, item)?;
         }
-        return Ok(array_list);
+        Ok(array_list)
     }
 }
 
@@ -105,7 +105,7 @@ impl<'local> TryFromJni<'local, JString<'local>> for String {
         env: &mut jni::Env<'local>,
         value: JString,
     ) -> Result<Self, jni::errors::Error> {
-        return value.try_to_string(env);
+        value.try_to_string(env)
     }
 }
 
@@ -113,7 +113,7 @@ impl<'local> ToJni<'local> for String {
     type Kind = jni::objects::JString<'local>;
 
     fn to_jni(self, env: &mut jni::Env<'local>) -> Result<Self::Kind, jni::errors::Error> {
-        return jni::objects::JString::from_str(env, self);
+        jni::objects::JString::from_str(env, self)
     }
 }
 
@@ -123,6 +123,6 @@ impl<'local> ToJni<'local> for &str {
     type Kind = jni::objects::JString<'local>;
 
     fn to_jni(self, env: &mut jni::Env<'local>) -> Result<Self::Kind, jni::errors::Error> {
-        return jni::objects::JString::from_str(env, self);
+        jni::objects::JString::from_str(env, self)
     }
 }

@@ -26,7 +26,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         let player = this.player_handle(env)?.into_instance();
         let message = Component::try_from_jni(env, component)?;
         player.disconnect(message);
-        return Ok(());
+        Ok(())
     }
 
     fn native_finalize<'local>(
@@ -42,7 +42,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         this: InfrarustPlayer<'local>,
     ) -> ::std::result::Result<Optional<'local>, Self::Error> {
         let player = this.player_handle(env)?.into_instance();
-        return player.current_server().map(|v| v.to_string()).to_jni(env);
+        player.current_server().map(|v| v.to_string()).to_jni(env)
     }
 
     fn native_get_unique_id<'local>(
@@ -50,7 +50,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         this: InfrarustPlayer<'local>,
     ) -> Result<UUID<'local>, jni::errors::Error> {
         let player = this.player_handle(env)?.into_instance();
-        return player.profile().uuid.to_jni(env);
+        player.profile().uuid.to_jni(env)
     }
 
     fn native_get_username<'local>(
@@ -59,7 +59,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
     ) -> ::std::result::Result<::jni::objects::JString<'local>, Self::Error> {
         let player = this.player_handle(env)?.into_instance();
         let username = player.profile().username.clone();
-        return JString::from_str(env, username);
+        JString::from_str(env, username)
     }
 
     fn native_send_message<'local>(
@@ -70,7 +70,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         let player = this.player_handle(env)?.into_instance();
         let message = Component::try_from_jni(env, arg1)?;
         player.send_message(message);
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -78,6 +78,6 @@ impl<'local> ToJni<'local> for Arc<dyn infrarust_api::player::Player> {
     type Kind = InfrarustPlayer<'local>;
     fn to_jni(self, env: &mut jni::Env<'local>) -> Result<Self::Kind, jni::errors::Error> {
         let handle = PlayerHandle::from_instance(Box::new(self.clone()));
-        return InfrarustPlayer::new(env, handle);
+        InfrarustPlayer::new(env, handle)
     }
 }

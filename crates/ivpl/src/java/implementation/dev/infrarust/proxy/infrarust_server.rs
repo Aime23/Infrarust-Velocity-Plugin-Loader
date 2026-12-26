@@ -38,11 +38,10 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let context = this.plugin_context_handle(env)?.into_instance();
 
         let name_str: String = name.to_string();
-        return Ok(context
+        return context
             .player_registry()
             .get_player(&name_str)
-            .to_jni(env)?
-            .into());
+            .to_jni(env);
     }
 
     fn native_get_player_by_uuid<'local>(
@@ -54,11 +53,10 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let context = this.plugin_context_handle(env)?.into_instance();
 
         let uuid = uuid::Uuid::from_u64_pair(uuid_1 as u64, uuid_2 as u64);
-        return Ok(context
+        return context
             .player_registry()
             .get_player_by_uuid(&uuid)
-            .to_jni(env)?
-            .into());
+            .to_jni(env);
     }
 
     fn native_get_all_players<'local>(
@@ -68,7 +66,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let context = this.plugin_context_handle(env)?.into_instance();
 
         let players = context.player_registry().get_all_players();
-        return players.to_jni(env);
+        players.to_jni(env)
     }
 
     fn native_match_player<'local>(
@@ -85,7 +83,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
             .into_iter()
             .filter(|v| v.profile().username.starts_with(&pattern))
             .collect();
-        return players.to_jni(env);
+        players.to_jni(env)
     }
 
     fn native_get_player_count<'local>(
@@ -95,7 +93,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let context = this.plugin_context_handle(env)?.into_instance();
 
         let count = context.player_registry().online_count() as jint;
-        return Ok(count);
+        Ok(count)
     }
 
     fn native_get_server<'local>(
@@ -116,7 +114,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
             )),
             server_name,
         )?;
-        return Ok(Optional::of(env, registered_server)?);
+        Optional::of(env, registered_server)
     }
 
     fn native_get_all_servers<'local>(
@@ -141,7 +139,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
                 server_name,
             )?);
         }
-        return servers_obj.to_jni(env);
+        servers_obj.to_jni(env)
     }
 
     fn native_shutdown<'local>(
@@ -153,7 +151,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
 
         // Trigger proxy shutdown
         let _token = context.proxy_shutdown();
-        return Ok(());
+        Ok(())
     }
 
     fn native_finalize<'local>(
@@ -176,7 +174,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
     > {
         let plugin_context_handle =
             PluginContextHandle::from_instance(arg0.into_instance().clone());
-        return InfrarustEventManager::new(env, plugin_context_handle, plugin_manager);
+        InfrarustEventManager::new(env, plugin_context_handle, plugin_manager)
     }
 
     fn native_get_scheduler<'local>(
@@ -190,7 +188,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
     > {
         let plugin_context_handle =
             PluginContextHandle::from_instance(arg0.into_instance().clone());
-        return InfrarustScheduler::new(env, plugin_context_handle, server);
+        InfrarustScheduler::new(env, plugin_context_handle, server)
     }
 
     fn native_match_server<'local>(
@@ -217,7 +215,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         Self::Error,
     > {
         let plugin_context = this.plugin_context_handle(env)?.into_instance();
-        return plugin_context.proxy_info().bind.to_jni(env);
+        plugin_context.proxy_info().bind.to_jni(env)
     }
 
     fn native_get_command_manager<'local>(
@@ -231,6 +229,6 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
     > {
         let plugin_context_handle =
             PluginContextHandle::from_instance(arg0.into_instance().clone());
-        return InfrarustCommandManager::new(env, plugin_context_handle);
+        InfrarustCommandManager::new(env, plugin_context_handle)
     }
 }

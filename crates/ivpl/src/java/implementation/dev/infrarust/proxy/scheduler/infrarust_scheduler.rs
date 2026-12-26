@@ -23,7 +23,7 @@ impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
         let plugin_context_handle = PluginContextHandle::from_instance(
             this.plugin_context_handle(env)?.into_instance().clone(),
         );
-        return Ok(plugin_context_handle.into());
+        Ok(plugin_context_handle.into())
     }
 
     fn native_finalize<'local>(
@@ -31,7 +31,7 @@ impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
         this: InfrarustScheduler<'local>,
     ) -> ::std::result::Result<(), Self::Error> {
         this.plugin_context_handle(env)?.delete_handle();
-        return Ok(());
+        Ok(())
     }
 
     fn native_register_task<'local>(
@@ -59,9 +59,9 @@ impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
             let global_ref = std::sync::Arc::new(env.new_weak_ref(this)?);
             Box::new(move || {
                 let global_ref = std::sync::Arc::clone(&global_ref);
-                return Box::pin(async move {
+                Box::pin(async move {
                     let _ = Self::handle_task(uuid, &global_ref);
-                });
+                })
             })
         };
 
@@ -77,7 +77,7 @@ impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
             (_, _) => scheduler.delay(Duration::from_millis(0), task),
         };
 
-        return Ok(i64::from_le_bytes(handle.as_u64().to_le_bytes()));
+        Ok(i64::from_le_bytes(handle.as_u64().to_le_bytes()))
     }
 
     fn native_unregister_task<'local>(
@@ -88,24 +88,23 @@ impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
         let plugin_context = this.plugin_context_handle(env)?.into_instance();
         let scheduler = plugin_context.scheduler();
         scheduler.cancel(TaskHandle::new(arg0 as u64));
-        return Ok(());
+        Ok(())
     }
 }
 
 impl InfrarustSchedulerAPI {
-    fn handle_task<'local>(
+    fn handle_task(
         uuid: uuid::Uuid,
         this: &Weak<InfrarustScheduler<'static>>,
     ) -> ::std::result::Result<(), jni::errors::Error> {
         let jvm = JavaVM::singleton()?;
-        let uuid = uuid.clone();
-        return jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
             let this = this
                 .upgrade_local(env)?
                 .ok_or(jni::errors::Error::ObjectFreed)?;
             let uuid = uuid.to_jni(env)?;
             this.fire_task(env, uuid)?;
             Ok(())
-        });
+        })
     }
 }

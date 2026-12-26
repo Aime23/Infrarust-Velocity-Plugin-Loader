@@ -41,7 +41,7 @@ impl InfrarustRegisteredServerNativeInterface for InfrarustRegisteredServerAPI {
             let address = InetSocketAddress::new(env, hostname, config.addresses[0].port as i32)?;
             return ServerInfo::new(env, name, address);
         }
-        return Ok(ServerInfo::null());
+        Ok(ServerInfo::null())
     }
 
     fn native_get_players_connected<'local>(
@@ -55,7 +55,7 @@ impl InfrarustRegisteredServerNativeInterface for InfrarustRegisteredServerAPI {
         let server_id = ServerId::new(this.server_id(env)?.to_string());
 
         let players = player_registry.get_players_on_server(&server_id);
-        return players.to_jni(env);
+        players.to_jni(env)
     }
 
     fn native_ping<'local>(

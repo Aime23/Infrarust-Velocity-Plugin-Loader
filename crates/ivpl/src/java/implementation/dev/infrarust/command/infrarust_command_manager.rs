@@ -29,7 +29,7 @@ impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
         let handler = command.into_command_handler(env)?;
         let specs = CommandSpec::new(&name).aliases(aliases); // TODO: Add description and usage
         command_manager.register(specs, Box::new(handler));
-        return Ok(());
+        Ok(())
     }
 
     fn native_unregister<'local>(
@@ -42,7 +42,7 @@ impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
 
         let name = meta.name(env)?;
         command_manager.unregister(&name);
-        return Ok(());
+        Ok(())
     }
 
     fn native_finalize<'local>(
@@ -51,6 +51,6 @@ impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
     ) -> ::std::result::Result<(), Self::Error> {
         let plugin_context_handle = this.plugin_context_handle(env)?;
         plugin_context_handle.delete_handle();
-        return Ok(());
+        Ok(())
     }
 }

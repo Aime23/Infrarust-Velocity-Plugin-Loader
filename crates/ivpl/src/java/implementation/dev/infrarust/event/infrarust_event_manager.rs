@@ -167,7 +167,7 @@ impl InfrarustEventManagerAPI {
     {
         let jvm = JavaVM::singleton()?;
 
-        return jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
             // For some reason, the compiler thinks that env escapes the closure throught the java_event.
             // Use an unsafe transmute to force a "longer" lifetime to work around this.
             let env: &mut Env<'local> = unsafe { std::mem::transmute(env) };
@@ -182,7 +182,7 @@ impl InfrarustEventManagerAPI {
                 T::try_from_infrarust_event(event, env, plugin_context_handle).unwrap(); //TODO: Error handling
             this.fire(env, &java_event)?;
             Ok(())
-        });
+        })
     }
 
     fn handle_event_blocking<'local, 'a, T, E>(
@@ -198,7 +198,7 @@ impl InfrarustEventManagerAPI {
     {
         let jvm = JavaVM::singleton()?;
 
-        return jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
             // For some reason, the compiler thinks that env escapes the closure throught the java_event.
             // Use an unsafe transmute to force a "longer" lifetime to work around this.
             let env: &mut Env<'local> = unsafe { std::mem::transmute(env) };
@@ -215,7 +215,7 @@ impl InfrarustEventManagerAPI {
                     // Block the thread till fire is done
                     future.join(env)?;
                     T::apply_event_result(&java_event, env, event)?;
-                    return Ok(());
+                    Ok(())
                 }
                 Err(error) => {
                     println!(
@@ -224,9 +224,9 @@ impl InfrarustEventManagerAPI {
                         std::any::type_name::<T>()
                     );
                     println!("Error: {:#?}", error);
-                    return Ok(());
+                    Ok(())
                 }
             }
-        });
+        })
     }
 }

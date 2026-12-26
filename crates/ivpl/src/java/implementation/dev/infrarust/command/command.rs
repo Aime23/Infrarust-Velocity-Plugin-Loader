@@ -11,6 +11,6 @@ impl<'local> Command<'local> {
         let invocable: InvocableCommand = env.cast_local::<InvocableCommand>(self)?;
 
         let weak_ref = env.new_weak_ref(invocable)?;
-        return Ok(JavaCommandHandler::new(weak_ref));
+        Ok(JavaCommandHandler::new(weak_ref))
     }
 }

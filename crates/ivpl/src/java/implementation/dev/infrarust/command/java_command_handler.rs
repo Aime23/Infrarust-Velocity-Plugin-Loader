@@ -44,7 +44,7 @@ impl CommandHandler for JavaCommandHandler {
         &'a self,
         ctx: infrarust_api::prelude::CommandContext,
     ) -> infrarust_api::prelude::BoxFuture<'a, ()> {
-        return Box::pin(async move {
+        Box::pin(async move {
             if let Ok(jvm) = JavaVM::singleton() {
                 jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
                     let command = self
@@ -57,13 +57,12 @@ impl CommandHandler for JavaCommandHandler {
                         env.exception_describe();
                     }
 
-                    return Ok(());
+                    Ok(())
                 });
             } else {
                 println!("Unable to aquiare JVM singleton");
             }
-            return ();
-        });
+        })
     }
 }
 
@@ -121,7 +120,7 @@ impl IntoInvocation for CommandContext {
             };
             println!(
                 "Making SimpleCommandInvocation with {} and {:#?}",
-                alias, &self.args
+                alias, self.args
             );
             let alias = alias.to_jni(env)?;
             let arguments = self.args.to_jni(env)?;
@@ -137,7 +136,7 @@ impl IntoInvocation for CommandContext {
             };
             println!(
                 "Making AbstractCommandInvocation with {} and {:#?}",
-                alias, &self.args
+                alias, self.args
             );
             let alias = alias.to_jni(env)?;
             let arguments = self.args.to_jni(env)?;

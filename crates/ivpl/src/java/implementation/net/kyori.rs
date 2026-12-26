@@ -12,7 +12,7 @@ use log::error;
 
             fn to_jni(self, env: &mut jni::Env<'local>) -> Result<Self::Kind, jni::errors::Error> {
                 let json = self.to_json().to_jni(env)?;
-                return InfrarustUtils::deserialize_component(env, json);
+                InfrarustUtils::deserialize_component(env, json)
             }
         }
 
@@ -23,10 +23,10 @@ use log::error;
                 let json = InfrarustUtils::serialize_component(env, value)?;
                 let json = json.try_to_string(env)?;
                 match infrarust_api::types::Component::from_json(&json) {
-                    Ok(component) => return Ok(component),
+                    Ok(component) => Ok(component),
                     Err(err) => {
                         error!("Unable to parse component from json: {}. Passing a default value instead", err);
-                        return Ok(infrarust_api::types::Component::default())
+                        Ok(infrarust_api::types::Component::default())
                     },
                 }
             }
