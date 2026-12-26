@@ -1,6 +1,7 @@
 use infrarust_api::{event::ResultedEvent, types::ServerId};
+use ivpl_java_binding::util::array_list::ArrayList;
 use ivpl_java_binding::util::uuid::UUID;
-use jni::{objects::JString, refs::Reference};
+use jni::{objects::{JList, JString}, refs::Reference};
 
 use crate::java::{
     ToJni, TryFromJni,
@@ -10,14 +11,17 @@ use crate::java::{
                 KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
                 KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
                 KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
-                PlayerClientBrandEvent, PlayerChooseInitialServerEvent,
+                PlayerChannelRegisterEvent, PlayerClientBrandEvent, PlayerChooseInitialServerEvent,
                 PlayerResourcePackStatusEvent, PlayerResourcePackStatusEventStatus,
                 PlayerSettingsChangedEvent, ServerPostConnectEvent, ServerPreConnectEvent,
                 ServerPreConnectEventServerResult,
             },
             proxy::server::RegisteredServer,
         },
-        dev::infrarust::proxy::{InfrarustPlayer, server::InfrarustRegisteredServer},
+        dev::infrarust::proxy::{
+            InfrarustChannelIdentifier, InfrarustPlayer, player::InfrarustPlayerSettings,
+            server::InfrarustRegisteredServer,
+        },
         net::kyori::adventure::text::Component,
     },
     handle::{ConfigServiceHandle, NewTypeHandle, PlayerRegistryHandle, PluginContextHandle},
@@ -588,6 +592,41 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerSettings
         return Ok(event);
     }
 }
+
+// PlayerChannelRegisterEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerChannelRegisterEvent>
+    for PlayerChannelRegisterEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PlayerChannelRegisterEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let player = value
+            .player
+            .clone()
+            .to_jni(env)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        // Velocity's event has no direction, so the infrarust PacketDirection is dropped.
+        let channels = ArrayList::new(env).map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        for channel in &value.channels {
+            let channel = channel
+                .clone()
+                .to_jni(env)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            let channel = InfrarustChannelIdentifier::new(env, channel)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+            channels
+                .add(env, channel)
+                .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+        }
+        let channels = JList::cast_local(env, channels)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
+
+        let event = PlayerChannelRegisterEvent::new(env, player, channels)
+            .map_err(|err| TryFromInfrarustEventError::Java(err))?;
         return Ok(event);
     }
 }
