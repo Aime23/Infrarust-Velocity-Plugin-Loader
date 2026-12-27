@@ -251,17 +251,13 @@ mod tests {
     struct OtherTestStruct;
 
     #[test]
-    #[serial]
     fn should_work_on_valid() {
-        HANDLE_MEMORY.clear_poison();
         let handle = Handle::from(TestStruct);
         handle.with::<TestStruct, _>(|_| ());
     }
 
     #[test]
-    #[serial]
     fn should_reborrow_after_guard_drop() {
-        HANDLE_MEMORY.clear_poison();
         let handle = Handle::from(TestStruct);
         {
             let _guard = handle.borrow::<TestStruct>();
@@ -270,9 +266,7 @@ mod tests {
     }
 
     #[test]
-    #[serial]
     fn should_not_collide_on_zst_handles() {
-        HANDLE_MEMORY.clear_poison();
         let handle_a = Handle::from(TestStruct);
         let handle_b = Handle::from(OtherTestStruct);
         assert_ne!(handle_a.raw(), handle_b.raw());
@@ -281,37 +275,29 @@ mod tests {
     }
 
     #[test]
-    #[serial]
     #[should_panic]
     fn should_panic_on_unknown_handle() {
-        HANDLE_MEMORY.clear_poison();
         let handle = Handle::from_raw(0);
         drop(handle.borrow::<TestStruct>());
     }
 
     #[test]
-    #[serial]
     #[should_panic]
     fn should_panic_on_miss_typed_handle() {
-        HANDLE_MEMORY.clear_poison();
         let handle = Handle::from(TestStruct);
         drop(handle.borrow::<OtherTestStruct>());
     }
 
     #[test]
-    #[serial]
     #[should_panic]
     fn should_panic_deleting_unknown_handle() {
-        HANDLE_MEMORY.clear_poison();
         let handle = Handle::from_raw(0);
         handle.delete::<TestStruct>();
     }
 
     #[test]
-    #[serial]
     #[should_panic]
     fn should_panic_deleting_miss_typed_handle() {
-        HANDLE_MEMORY.clear_poison();
         let handle = Handle::from(TestStruct);
         handle.delete::<OtherTestStruct>();
     }
