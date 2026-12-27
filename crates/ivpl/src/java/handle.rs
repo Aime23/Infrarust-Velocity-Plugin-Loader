@@ -9,7 +9,7 @@ use jni::sys::jlong;
 
 use crate::handle::{Handle, HandleRef};
 
-pub trait NewTypeHandle<T>: Into<jlong> + From<jlong>
+pub trait NewTypeHandle<T: Send + Sync>: Into<jlong> + From<jlong>
 where
     T: Sized + 'static,
 {

@@ -64,7 +64,7 @@ fn lock_flag(flag: &Mutex<bool>) -> MutexGuard<'_, bool> {
 }
 
 impl Handle {
-    pub fn from<T: Sized + 'static>(value: T) -> Self {
+    pub fn from<T: Sized + Send + Sync + 'static>(value: T) -> Self {
         let mut lock = HANDLE_MEMORY
             .write()
             .expect("Unable to acquire write lock for HANDLE_MEMORY");
@@ -83,7 +83,7 @@ impl Handle {
     /// # Panics
     /// Panics if the handle is unknown or holds a different type, like the
     /// removed `into` did.
-    pub fn borrow<T: Sized + 'static>(&self) -> HandleRef<T> {
+    pub fn borrow<T: Sized + Send + Sync + 'static>(&self) -> HandleRef<T> {
         let cast_type_name = any::type_name::<T>();
         let entry = {
             let map = HANDLE_MEMORY
@@ -133,12 +133,12 @@ impl Handle {
     /// Runs `f` with exclusive access to the value behind this handle. The
     /// reference cannot escape the closure, so this is the preferred way to use
     /// a handle for short operations.
-    pub fn with<T: Sized + 'static, R>(&self, f: impl FnOnce(&mut T) -> R) -> R {
+    pub fn with<T: Sized + Send + Sync + 'static, R>(&self, f: impl FnOnce(&mut T) -> R) -> R {
         let mut guard = self.borrow::<T>();
         f(&mut guard)
     }
 
-    pub fn delete<T: Sized + 'static>(self) {
+    pub fn delete<T: Sized + Send + Sync + 'static>(self) {
         let cast_type_name = any::type_name::<T>();
         let entry = {
             let mut map = HANDLE_MEMORY
