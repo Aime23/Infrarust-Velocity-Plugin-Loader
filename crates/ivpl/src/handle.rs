@@ -67,7 +67,7 @@ impl Handle {
     pub fn from<T: Sized + Send + Sync + 'static>(value: T) -> Self {
         let mut lock = HANDLE_MEMORY
             .write()
-            .expect("Unable to acquire write lock for HANDLE_MEMORY");
+            .unwrap_or_else(|e| e.into_inner());
 
         let ptr = Box::into_raw(Box::new(value));
         let handle = Self(NEXT_HANDLE_ID.fetch_add(1, Ordering::Relaxed) as jlong);
@@ -88,7 +88,7 @@ impl Handle {
         let entry = {
             let map = HANDLE_MEMORY
                 .read()
-                .expect("Unable to acquire read lock for HANDLE_MEMORY");
+                .unwrap_or_else(|e| e.into_inner());
             match map.get(&self.0) {
                 Some(entry) => Arc::clone(entry),
                 None => panic!("Tried to cast an unknown handle in {}", cast_type_name),
@@ -117,7 +117,7 @@ impl Handle {
         {
             let map = HANDLE_MEMORY
                 .read()
-                .expect("Unable to acquire read lock for HANDLE_MEMORY");
+                .unwrap_or_else(|e| e.into_inner());
             let still_registered = matches!(map.get(&self.0), Some(e) if Arc::ptr_eq(e, &entry));
             if !still_registered {
                 let mut borrowed = lock_flag(&entry.borrowed);
@@ -143,7 +143,7 @@ impl Handle {
         let entry = {
             let mut map = HANDLE_MEMORY
                 .write()
-                .expect("Unable to acquire write lock for HANDLE_MEMORY");
+                .unwrap_or_else(|e| e.into_inner());
             match map.get(&self.0) {
                 Some(entry) => {
                     if entry.type_id != TypeId::of::<T>() {
@@ -193,7 +193,7 @@ impl Handle {
     pub fn from_raw(value: jlong) -> Self {
         match HANDLE_MEMORY
             .read()
-            .expect("Unable to acquire read lock for HANDLE_MEMORY")
+            .unwrap_or_else(|e| e.into_inner())
             .get(&value)
         {
             Some(_) => Self(value),
