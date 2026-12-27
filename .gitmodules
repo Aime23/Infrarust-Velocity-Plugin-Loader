@@ -1,7 +1,7 @@
 [submodule "vendor/jni-rs"]
 	path = vendor/jni-rs
 	url = git@github.com:Aime23/jni-rs.git
-	branch = feat/unsafe_alias_to_custom_types
+	branch = master
 [submodule "crates/ivpl-java/infrarust-velocity/velocity/source"]
 	path = crates/ivpl-java/infrarust-velocity/velocity/source
 	url = https://github.com/PaperMC/Velocity.git
