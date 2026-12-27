@@ -1,6 +1,10 @@
 use infrarust_api::event::ResultedEvent;
 use ivpl_java_binding::net::inet_socket_address::InetSocketAddress;
-use jni::{objects::JString, refs::Reference, sys::jint};
+use jni::{
+    objects::{JByteArray, JString},
+    refs::Reference,
+    sys::jint,
+};
 
 use crate::java::{
     ToJni, TryFromJni,
@@ -9,15 +13,18 @@ use crate::java::{
             event::{
                 connection::{
                     ConnectionHandshakeEvent, DisconnectEvent, DisconnectEventLoginStatus,
-                    LoginEvent, PostLoginEvent, PreLoginEvent, PreTransferEvent,
+                    LoginEvent, PluginMessageEvent, PostLoginEvent, PreLoginEvent,
+                    PreTransferEvent,
                 },
                 player::ServerConnectedEvent,
             },
             network::{HandshakeIntent, ProtocolState, ProtocolVersion},
+            proxy::{Player, ServerConnection, server::RegisteredServer},
         },
         dev::infrarust::proxy::{
-            InfrarustInboundConnection, InfrarustPlayer, InfrarustServer,
-            server::InfrarustRegisteredServer,
+            InfrarustChannelIdentifier, InfrarustInboundConnection, InfrarustPlayer,
+            InfrarustServer,
+            server::{InfrarustRegisteredServer, InfrarustServerConnection},
         },
         net::kyori::adventure::text::Component,
     },
@@ -396,5 +403,147 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ConnectionHand
             ConnectionHandshakeEvent::new2(env, inbound_connection, event_intent)
                 .map_err(TryFromInfrarustEventError::Java)?;
         Ok(connection_handshake_event)
+    }
+}
+
+// PluginMessageEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PluginMessageEvent>
+    for PluginMessageEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::PluginMessageEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        let plugin_context = plugin_context_handle.into_instance();
+
+        // Channel identifier from the raw wire name.
+        let raw_channel = value
+            .raw_channel
+            .clone()
+            .to_jni(env)
+            .map_err(TryFromInfrarustEventError::Java)?;
+        let identifier = InfrarustChannelIdentifier::new(env, raw_channel)
+            .map_err(TryFromInfrarustEventError::Java)?;
+
+        // Payload as a Java byte array.
+        let data =
+            JByteArray::new(env, value.data.len()).map_err(TryFromInfrarustEventError::Java)?;
+        let data_vec: Vec<i8> = value.data.iter().map(|b| *b as i8).collect();
+        data.set_region(env, 0, &data_vec)
+            .map_err(TryFromInfrarustEventError::Java)?;
+
+        let event = match &value.source {
+            infrarust_api::messaging::Endpoint::Client => {
+                // Client -> backend: source is the player, target is the server connection.
+                let player_obj = value
+                    .player
+                    .clone()
+                    .to_jni(env)
+                    .map_err(TryFromInfrarustEventError::Java)?;
+                let player: Player = player_obj.into();
+
+                match value.player.current_server() {
+                    Some(server_id) => {
+                        let player_registry = PlayerRegistryHandle::from_instance(Box::new(
+                            plugin_context.player_registry(),
+                        ));
+                        let config_service = ConfigServiceHandle::from_instance(Box::new(
+                            plugin_context.config_service(),
+                        ));
+                        let server_id_str = server_id
+                            .to_string()
+                            .to_jni(env)
+                            .map_err(TryFromInfrarustEventError::Java)?;
+                        let reg_server = InfrarustRegisteredServer::new(
+                            env,
+                            player_registry,
+                            config_service,
+                            server_id_str,
+                        )
+                        .map_err(TryFromInfrarustEventError::Java)?;
+                        let reg_server: RegisteredServer = reg_server.into();
+
+                        let conn = InfrarustServerConnection::new(env, &reg_server, &player)
+                            .map_err(TryFromInfrarustEventError::Java)?;
+                        let conn: ServerConnection = conn.into();
+
+                        PluginMessageEvent::new(env, &player, &conn, &identifier, &data)
+                    }
+                    None => {
+                        // The player has no current backend server; the proxy itself is the
+                        // effective target, so the player is used on both sides.
+                        PluginMessageEvent::new(env, &player, &player, &identifier, &data)
+                    }
+                }
+            }
+            infrarust_api::messaging::Endpoint::Backend(server_id) => {
+                // Backend -> client: source is the server connection, target is the player.
+                let player_registry =
+                    PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry()));
+                let config_service =
+                    ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service()));
+                let server_id_str = server_id
+                    .to_string()
+                    .to_jni(env)
+                    .map_err(TryFromInfrarustEventError::Java)?;
+                let reg_server = InfrarustRegisteredServer::new(
+                    env,
+                    player_registry,
+                    config_service,
+                    server_id_str,
+                )
+                .map_err(TryFromInfrarustEventError::Java)?;
+                let reg_server: RegisteredServer = reg_server.into();
+
+                let player_obj = value
+                    .player
+                    .clone()
+                    .to_jni(env)
+                    .map_err(TryFromInfrarustEventError::Java)?;
+                let player: Player = player_obj.into();
+
+                let conn = InfrarustServerConnection::new(env, &reg_server, &player)
+                    .map_err(TryFromInfrarustEventError::Java)?;
+                let conn: ServerConnection = conn.into();
+
+                PluginMessageEvent::new(env, &conn, &player, &identifier, &data)
+            }
+            // Endpoint is #[non_exhaustive]; future variants fall back to player-to-player.
+            _ => {
+                let player_obj = value
+                    .player
+                    .clone()
+                    .to_jni(env)
+                    .map_err(TryFromInfrarustEventError::Java)?;
+                let player: Player = player_obj.into();
+                PluginMessageEvent::new(env, &player, &player, &identifier, &data)
+            }
+        }
+        .map_err(TryFromInfrarustEventError::Java)?;
+
+        Ok(event)
+    }
+}
+
+impl<'local> ApplyEventResult<'local, infrarust_api::events::PluginMessageEvent>
+    for PluginMessageEvent<'local>
+{
+    fn apply_event_result(
+        &self,
+        env: &mut ::jni::Env<'local>,
+        event: &mut infrarust_api::events::PluginMessageEvent,
+    ) -> jni::errors::Result<()> {
+        let result = self.get_result_1(env)?;
+        if !result.is_allowed(env)? {
+            // Velocity's ForwardResult.handled() maps to infrarust's Handled.
+            event.handled();
+        }
+        // forward() leaves the default Forward result untouched.
+        // Velocity's ForwardResult has no "replace payload" concept, so
+        // PluginMessageResult::Replace cannot be expressed through this bridge.
+        // The phase (Configuration/Play) has no equivalent on Velocity's event and is dropped.
+        Ok(())
     }
 }
