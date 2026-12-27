@@ -80,7 +80,9 @@ impl Handle {
                 lock.remove(&self.0);
                 if panic::catch_unwind(|| {
                     let _ = self.0 as *mut T;
-                }).is_err() {
+                })
+                .is_err()
+                {
                     println!("Unable to deallocate an handle of type {}", cast_type_name);
                 }
             }
@@ -160,6 +162,4 @@ mod tests {
         let handle = Handle::from(data);
         handle.delete::<OtherTestStruct>();
     }
-
-
 }

@@ -3,6 +3,7 @@ use jni::{
     refs::Reference,
 };
 
+#[rustfmt::skip]
 pub mod generated;
 pub mod handle;
 pub mod implementation;

@@ -38,10 +38,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let context = this.plugin_context_handle(env)?.into_instance();
 
         let name_str: String = name.to_string();
-        return context
-            .player_registry()
-            .get_player(&name_str)
-            .to_jni(env);
+        return context.player_registry().get_player(&name_str).to_jni(env);
     }
 
     fn native_get_player_by_uuid<'local>(
@@ -106,12 +103,8 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         // let server_name = server_name.to_string();
         let registered_server = InfrarustRegisteredServer::new(
             env,
-            PlayerRegistryHandle::from_instance(Box::new(
-                plugin_context.player_registry().clone(),
-            )),
-            ConfigServiceHandle::from_instance(Box::new(
-                plugin_context.config_service().clone(),
-            )),
+            PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry().clone())),
+            ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service().clone())),
             server_name,
         )?;
         Optional::of(env, registered_server)

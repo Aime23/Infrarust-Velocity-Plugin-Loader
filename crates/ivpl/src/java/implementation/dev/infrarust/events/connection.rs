@@ -148,8 +148,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PostLoginEvent
         //     None => InfrarustPlayer::null(),
         // };
 
-        let post_login_event = PostLoginEvent::new(env, player)
-            .map_err(TryFromInfrarustEventError::Java)?;
+        let post_login_event =
+            PostLoginEvent::new(env, player).map_err(TryFromInfrarustEventError::Java)?;
         Ok(post_login_event)
     }
 }
@@ -182,8 +182,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PreLoginEvent>
             .protocol_version
             .to_jni(env)
             .map_err(TryFromInfrarustEventError::Java)?;
-        let protocol_state =
-            ProtocolState::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
+        let protocol_state = ProtocolState::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
         let handshake_intent =
             HandshakeIntent::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
 
@@ -250,8 +249,7 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::LoginEvent>
             .to_jni(env)
             .map_err(TryFromInfrarustEventError::Java)?;
 
-        let login_event = LoginEvent::new(env, player)
-            .map_err(TryFromInfrarustEventError::Java)?;
+        let login_event = LoginEvent::new(env, player).map_err(TryFromInfrarustEventError::Java)?;
         Ok(login_event)
     }
 }

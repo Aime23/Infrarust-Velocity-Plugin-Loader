@@ -31,8 +31,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::CommandExecute
             .clone()
             .to_jni(env)
             .map_err(TryFromInfrarustEventError::Java)?;
-        let command_source = CommandSource::cast_local(env, player)
-            .map_err(TryFromInfrarustEventError::Java)?;
+        let command_source =
+            CommandSource::cast_local(env, player).map_err(TryFromInfrarustEventError::Java)?;
         // The command is stored without the leading slash, matching Velocity's "command
         // without first slash". The server (Option<ServerId>) has no equivalent on
         // Velocity's CommandExecuteEvent and is dropped.
@@ -51,8 +51,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::CommandExecute
         }
         .map_err(TryFromInfrarustEventError::Java)?;
         // The invocation source is always a player here.
-        let source = CommandExecuteEventSource::PLAYER(env)
-            .map_err(TryFromInfrarustEventError::Java)?;
+        let source =
+            CommandExecuteEventSource::PLAYER(env).map_err(TryFromInfrarustEventError::Java)?;
         let invocation_info = CommandExecuteEventInvocationInfo::new(env, signed_state, source)
             .map_err(TryFromInfrarustEventError::Java)?;
 

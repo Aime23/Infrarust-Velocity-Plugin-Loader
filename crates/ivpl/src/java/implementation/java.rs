@@ -106,9 +106,7 @@ where
                 let item = item.to_jni(env)?;
                 Optional::of(env, item)
             }
-            None => {
-                Optional::empty(env)
-            }
+            None => Optional::empty(env),
         }
     }
 }
@@ -132,16 +130,19 @@ impl<'local> ToJni<'local> for SocketAddr {
 
     fn to_jni(self, env: &mut jni::Env<'local>) -> Result<Self::Kind, jni::errors::Error> {
         let (address_octets, port) = match self {
-            SocketAddr::V4(socket_addr_v4) => (socket_addr_v4.ip().octets().to_vec(), socket_addr_v4.port()),
-            SocketAddr::V6(socket_addr_v6) => (socket_addr_v6.ip().octets().to_vec(), socket_addr_v6.port()),
+            SocketAddr::V4(socket_addr_v4) => {
+                (socket_addr_v4.ip().octets().to_vec(), socket_addr_v4.port())
+            }
+            SocketAddr::V6(socket_addr_v6) => {
+                (socket_addr_v6.ip().octets().to_vec(), socket_addr_v6.port())
+            }
         };
         let address = JByteArray::new(env, address_octets.len())?;
-        let address_octets: Vec<i8> = address_octets.into_iter().map(|i| i8::from_ne_bytes(i.to_ne_bytes())).collect();
-        address.set_region(
-            env,
-            0,
-            &address_octets,
-        )?;
+        let address_octets: Vec<i8> = address_octets
+            .into_iter()
+            .map(|i| i8::from_ne_bytes(i.to_ne_bytes()))
+            .collect();
+        address.set_region(env, 0, &address_octets)?;
         let hostname = InetAddress::get_by_address(env, &address)?;
         return InetSocketAddress::new2(env, &hostname, port.into());
         todo!()

@@ -20,9 +20,11 @@ use jni::{
 };
 
 use ivpl::java::{
-    ToJni, TryFromJniNullable, generated::{
+    ToJni, TryFromJniNullable,
+    generated::{
         com::velocitypowered::api::plugin::PluginContainer, dev::infrarust::proxy::InfrarustServer,
-    }, handle::{NewTypeHandle, PluginContextHandle, RuntimeHandle},
+    },
+    handle::{NewTypeHandle, PluginContextHandle, RuntimeHandle},
 };
 
 pub struct PluginLoaderVelocity {

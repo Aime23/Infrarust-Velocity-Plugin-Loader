@@ -1,7 +1,10 @@
 use infrarust_api::{event::ResultedEvent, types::ServerId};
 use ivpl_java_binding::util::array_list::ArrayList;
 use ivpl_java_binding::util::uuid::UUID;
-use jni::{objects::{JList, JString}, refs::Reference};
+use jni::{
+    objects::{JList, JString},
+    refs::Reference,
+};
 
 use crate::java::{
     ToJni, TryFromJni,
@@ -10,8 +13,8 @@ use crate::java::{
             event::player::{
                 KickedFromServerEvent, KickedFromServerEventDisconnectPlayer,
                 KickedFromServerEventNotify, KickedFromServerEventRedirectPlayer,
-                KickedFromServerEventServerKickResult, PlayerChatEvent, PlayerChatEventChatResult,
-                PlayerChannelRegisterEvent, PlayerClientBrandEvent, PlayerChooseInitialServerEvent,
+                KickedFromServerEventServerKickResult, PlayerChannelRegisterEvent, PlayerChatEvent,
+                PlayerChatEventChatResult, PlayerChooseInitialServerEvent, PlayerClientBrandEvent,
                 PlayerResourcePackStatusEvent, PlayerResourcePackStatusEventStatus,
                 PlayerSettingsChangedEvent, ServerPostConnectEvent, ServerPreConnectEvent,
                 ServerPreConnectEventServerResult,
@@ -42,8 +45,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::ChatMessageEve
     ) -> Result<Self, TryFromInfrarustEventError> {
         let plugin_context = plugin_context_handle.into_instance();
 
-        let username = JString::from_str(env, &value.message)
-            .map_err(TryFromInfrarustEventError::Java)?;
+        let username =
+            JString::from_str(env, &value.message).map_err(TryFromInfrarustEventError::Java)?;
 
         let player = plugin_context
             .player_registry()
@@ -145,13 +148,9 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::KickedFromServ
                     .to_string()
                     .to_jni(env)
                     .map_err(TryFromInfrarustEventError::Java)?;
-                let registered_server = InfrarustRegisteredServer::new(
-                    env,
-                    player_registry,
-                    config_service,
-                    server_id,
-                )
-                .map_err(TryFromInfrarustEventError::Java)?;
+                let registered_server =
+                    InfrarustRegisteredServer::new(env, player_registry, config_service, server_id)
+                        .map_err(TryFromInfrarustEventError::Java)?;
                 KickedFromServerEventRedirectPlayer::create(env, &registered_server)
                     .map_err(TryFromInfrarustEventError::Java)?
             }
@@ -621,8 +620,8 @@ impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::PlayerChannelR
                 .add(env, channel)
                 .map_err(TryFromInfrarustEventError::Java)?;
         }
-        let channels = JList::cast_local(env, channels)
-            .map_err(TryFromInfrarustEventError::Java)?;
+        let channels =
+            JList::cast_local(env, channels).map_err(TryFromInfrarustEventError::Java)?;
 
         let event = PlayerChannelRegisterEvent::new(env, player, channels)
             .map_err(TryFromInfrarustEventError::Java)?;

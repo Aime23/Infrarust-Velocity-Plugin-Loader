@@ -22,7 +22,7 @@ use crate::java::{
                 PreLoginEvent, PreTransferEvent,
             },
             player::{
-                KickedFromServerEvent, PlayerChatEvent, PlayerChannelRegisterEvent,
+                KickedFromServerEvent, PlayerChannelRegisterEvent, PlayerChatEvent,
                 PlayerChooseInitialServerEvent, PlayerClientBrandEvent,
                 PlayerResourcePackStatusEvent, PlayerSettingsChangedEvent, ServerConnectedEvent,
                 ServerPostConnectEvent, ServerPreConnectEvent,
@@ -111,10 +111,7 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
                     ProxyShutdownEvent,
                     infrarust_api::events::ProxyShutdownEvent
                 ),
-                (
-                    ProxyReloadEvent,
-                    infrarust_api::events::ConfigReloadEvent
-                ),
+                (ProxyReloadEvent, infrarust_api::events::ConfigReloadEvent),
                 (
                     ConnectionHandshakeEvent,
                     infrarust_api::events::ConnectionHandshakeEvent
@@ -129,10 +126,7 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
             [
                 (PreLoginEvent, infrarust_api::events::PreLoginEvent),
                 (LoginEvent, infrarust_api::events::LoginEvent),
-                (
-                    PreTransferEvent,
-                    infrarust_api::events::PreTransferEvent
-                ),
+                (PreTransferEvent, infrarust_api::events::PreTransferEvent),
                 (PlayerChatEvent, infrarust_api::events::ChatMessageEvent),
                 (
                     KickedFromServerEvent,

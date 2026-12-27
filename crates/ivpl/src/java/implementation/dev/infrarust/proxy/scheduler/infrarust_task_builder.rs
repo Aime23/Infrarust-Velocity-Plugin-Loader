@@ -25,5 +25,4 @@ impl InfrarustTaskBuilderNativeInterface for InfrarustTaskBuilderAPI {
         this.scheduler_handle(env)?.delete_handle();
         Ok(())
     }
-
 }

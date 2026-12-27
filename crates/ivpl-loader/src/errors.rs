@@ -1,4 +1,3 @@
-
 pub struct CustomError {
     pub reason: String,
 }
