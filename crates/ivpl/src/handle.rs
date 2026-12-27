@@ -3,9 +3,11 @@ use jni::sys::jlong;
 use std::{
     any::{self, TypeId},
     collections::HashMap,
-    mem::ManuallyDrop,
     panic,
-    sync::{LazyLock, RwLock},
+    sync::{
+        LazyLock, RwLock,
+        atomic::{AtomicU64, Ordering},
+    },
 };
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Hash)]
@@ -15,13 +17,23 @@ pub struct Handle(jlong);
 struct HandleMetadata {
     type_id: TypeId,
     type_name: &'static str,
+    ptr: *mut (),
 }
 
+// SAFETY: `HandleMetadata` is only accessed through `HANDLE_MEMORY`, whose
+// `RwLock` guards every access. The stored pointer is only dereferenced in
+// `Handle::into` and `Handle::delete`, which both check the `TypeId` first, so
+// it is only ever used as the type it was created with.
+unsafe impl Send for HandleMetadata {}
+// SAFETY: Same invariants as the `Send` impl above.
+unsafe impl Sync for HandleMetadata {}
+
 impl HandleMetadata {
-    pub fn of<T: 'static>() -> Self {
+    pub fn of<T: 'static>(ptr: *mut T) -> Self {
         Self {
             type_id: TypeId::of::<T>(),
             type_name: any::type_name::<T>(),
+            ptr: ptr.cast(),
         }
     }
 }
@@ -29,15 +41,21 @@ impl HandleMetadata {
 static HANDLE_MEMORY: LazyLock<RwLock<HashMap<jlong, HandleMetadata>>> =
     LazyLock::new(|| RwLock::new(HashMap::new()));
 
+/// Handle values are ids issued by this counter, not pointers: this fix
+/// a previous problem where boxing a zero-sized type would yield a dangling
+/// but aligned pointer that is shared by every allocation of that type,
+/// so pointer values cannot be used as unique keys.
+static NEXT_HANDLE_ID: AtomicU64 = AtomicU64::new(1);
+
 impl Handle {
     pub fn from<T: Sized + 'static>(value: T) -> Self {
-        let metadata = HandleMetadata::of::<T>();
         let mut lock = HANDLE_MEMORY
             .write()
             .expect("Unable to acquire write lock for HANDLE_MEMORY");
 
-        let handle = Self(Box::into_raw(Box::new(value)) as jlong);
-        lock.insert(handle.0, metadata);
+        let ptr = Box::into_raw(Box::new(value));
+        let handle = Self(NEXT_HANDLE_ID.fetch_add(1, Ordering::Relaxed) as jlong);
+        lock.insert(handle.0, HandleMetadata::of::<T>(ptr));
 
         handle
     }
@@ -56,7 +74,13 @@ impl Handle {
                         metadata.type_name, cast_type_name
                     )
                 }
-                let ptr = self.0 as *mut T;
+                let ptr = metadata.ptr.cast::<T>();
+                // SAFETY: `ptr` comes from `Box::into_raw` in `from` for this
+                // exact `T` (enforced by the `TypeId` check above) and the
+                // allocation stays alive while the handle is registered. The
+                // registry does not enforce exclusivity: callers must not hold
+                // two references derived from the same handle value at once,
+                // nor use a reference after `delete` freed the allocation.
                 unsafe { &mut *ptr }
             }
             None => panic!("Tried to cast an unknown handle in {}", cast_type_name),
@@ -76,12 +100,17 @@ impl Handle {
                         metadata.type_name, cast_type_name
                     )
                 }
+                let ptr = metadata.ptr;
                 lock.remove(&self.0);
                 if panic::catch_unwind(|| {
-                    let val = self.0 as *mut T;
-                    unsafe {
-                        Box::from_raw(val)
-                    }
+                    // SAFETY: `ptr` comes from `Box::into_raw` in `from` for
+                    // this exact `T` (enforced by the `TypeId` check above), and
+                    // the entry was removed from the registry, so no new
+                    // references can be created for it. References handed out by
+                    // earlier `into` calls are not tracked and must not be used
+                    // after this call. The pointer is captured as `*mut ()` so
+                    // the closure stays `UnwindSafe` for any `T`.
+                    unsafe { Box::from_raw(ptr.cast::<T>()) }
                 })
                 .is_err()
                 {
@@ -104,7 +133,7 @@ impl Handle {
             .get(&value)
         {
             Some(_) => Self(value),
-            None => panic!("Tried to create Handle from an unknown pointer"),
+            None => panic!("Tried to create Handle from an unknown id"),
         }
     }
 }
@@ -129,10 +158,21 @@ mod tests {
 
     #[test]
     #[serial]
+    fn should_not_collide_on_zst_handles() {
+        HANDLE_MEMORY.clear_poison();
+        let handle_a = Handle::from(TestStruct);
+        let handle_b = Handle::from(OtherTestStruct);
+        assert_ne!(handle_a.raw(), handle_b.raw());
+        handle_a.into::<TestStruct>();
+        handle_b.into::<OtherTestStruct>();
+    }
+
+    #[test]
+    #[serial]
     #[should_panic]
     fn should_panic_on_unknown_handle() {
         HANDLE_MEMORY.clear_poison();
-        let handle = Handle::from_raw(100);
+        let handle = Handle::from_raw(0);
         handle.into::<TestStruct>();
     }
 
@@ -151,7 +191,7 @@ mod tests {
     #[should_panic]
     fn should_panic_deleting_unknown_handle() {
         HANDLE_MEMORY.clear_poison();
-        let handle = Handle::from_raw(100);
+        let handle = Handle::from_raw(0);
         handle.delete::<TestStruct>();
     }
 
