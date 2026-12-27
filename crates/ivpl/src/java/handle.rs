@@ -7,14 +7,14 @@ use infrarust_api::{
 };
 use jni::sys::jlong;
 
-use crate::handle::Handle;
+use crate::handle::{Handle, HandleRef};
 
 pub trait NewTypeHandle<T>: Into<jlong> + From<jlong>
 where
     T: Sized + 'static,
 {
-    fn into_instance(self) -> &'static mut T {
-        Handle::from_raw(self.into()).into::<T>()
+    fn into_instance(self) -> HandleRef<T> {
+        Handle::from_raw(self.into()).borrow::<T>()
     }
     fn delete_handle(self) {
         Handle::from_raw(self.into()).delete::<T>();
