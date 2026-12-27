@@ -1,4 +1,4 @@
-use std::{mem::ManuallyDrop, sync::Arc};
+use std::sync::Arc;
 
 use derive_more::{From, Into};
 use infrarust_api::{
@@ -13,7 +13,7 @@ pub trait NewTypeHandle<T>: Into<jlong> + From<jlong>
 where
     T: Sized + 'static,
 {
-    fn into_instance(self) -> ManuallyDrop<&'static mut T> {
+    fn into_instance(self) -> &'static mut T {
         Handle::from_raw(self.into()).into::<T>()
     }
     fn delete_handle(self) {

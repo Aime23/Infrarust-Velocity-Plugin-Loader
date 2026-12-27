@@ -42,7 +42,7 @@ impl Handle {
         handle
     }
 
-    pub fn into<T: Sized + 'static>(self) -> ManuallyDrop<&'static mut T> {
+    pub fn into<T: Sized + 'static>(self) -> &'static mut T {
         let cast_type_name = any::type_name::<T>();
         match HANDLE_MEMORY
             .read()
@@ -57,7 +57,7 @@ impl Handle {
                     )
                 }
                 let ptr = self.0 as *mut T;
-                unsafe { ManuallyDrop::new(&mut *ptr) }
+                unsafe { &mut *ptr }
             }
             None => panic!("Tried to cast an unknown handle in {}", cast_type_name),
         }
