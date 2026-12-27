@@ -56,7 +56,6 @@ impl Handle {
                         metadata.type_name, cast_type_name
                     )
                 }
-                assert_ne!(self.0, 0, "Invalid handle value");
                 let ptr = self.0 as *mut T;
                 unsafe { ManuallyDrop::new(&mut *ptr) }
             }
