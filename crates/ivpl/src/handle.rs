@@ -78,7 +78,10 @@ impl Handle {
                 }
                 lock.remove(&self.0);
                 if panic::catch_unwind(|| {
-                    let _ = self.0 as *mut T;
+                    let val = self.0 as *mut T;
+                    unsafe {
+                        Box::from_raw(val)
+                    }
                 })
                 .is_err()
                 {
