@@ -32,12 +32,12 @@ static HANDLE_MEMORY: LazyLock<RwLock<HashMap<jlong, HandleMetadata>>> =
 impl Handle {
     pub fn from<T: Sized + 'static>(value: T) -> Self {
         let metadata = HandleMetadata::of::<T>();
-        let handle = Self(Box::into_raw(Box::new(value)) as jlong);
-
-        HANDLE_MEMORY
+        let mut lock = HANDLE_MEMORY
             .write()
-            .expect("Unable to acquire write lock for HANDLE_MEMORY")
-            .insert(handle.0, metadata);
+            .expect("Unable to acquire write lock for HANDLE_MEMORY");
+
+        let handle = Self(Box::into_raw(Box::new(value)) as jlong);
+        lock.insert(handle.0, metadata);
 
         handle
     }
