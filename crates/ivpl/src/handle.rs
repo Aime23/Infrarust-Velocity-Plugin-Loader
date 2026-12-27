@@ -65,9 +65,7 @@ fn lock_flag(flag: &Mutex<bool>) -> MutexGuard<'_, bool> {
 
 impl Handle {
     pub fn from<T: Sized + Send + Sync + 'static>(value: T) -> Self {
-        let mut lock = HANDLE_MEMORY
-            .write()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut lock = HANDLE_MEMORY.write().unwrap_or_else(|e| e.into_inner());
 
         let ptr = Box::into_raw(Box::new(value));
         let handle = Self(NEXT_HANDLE_ID.fetch_add(1, Ordering::Relaxed) as jlong);
@@ -86,9 +84,7 @@ impl Handle {
     pub fn borrow<T: Sized + Send + Sync + 'static>(&self) -> HandleRef<T> {
         let cast_type_name = any::type_name::<T>();
         let entry = {
-            let map = HANDLE_MEMORY
-                .read()
-                .unwrap_or_else(|e| e.into_inner());
+            let map = HANDLE_MEMORY.read().unwrap_or_else(|e| e.into_inner());
             match map.get(&self.0) {
                 Some(entry) => Arc::clone(entry),
                 None => panic!("Tried to cast an unknown handle in {}", cast_type_name),
@@ -115,9 +111,7 @@ impl Handle {
         // before handing out the pointer. While the flag is held, `delete`
         // cannot free the allocation.
         {
-            let map = HANDLE_MEMORY
-                .read()
-                .unwrap_or_else(|e| e.into_inner());
+            let map = HANDLE_MEMORY.read().unwrap_or_else(|e| e.into_inner());
             let still_registered = matches!(map.get(&self.0), Some(e) if Arc::ptr_eq(e, &entry));
             if !still_registered {
                 let mut borrowed = lock_flag(&entry.borrowed);
@@ -141,9 +135,7 @@ impl Handle {
     pub fn delete<T: Sized + Send + Sync + 'static>(self) {
         let cast_type_name = any::type_name::<T>();
         let entry = {
-            let mut map = HANDLE_MEMORY
-                .write()
-                .unwrap_or_else(|e| e.into_inner());
+            let mut map = HANDLE_MEMORY.write().unwrap_or_else(|e| e.into_inner());
             match map.get(&self.0) {
                 Some(entry) => {
                     if entry.type_id != TypeId::of::<T>() {
