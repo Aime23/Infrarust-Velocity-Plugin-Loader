@@ -16,7 +16,7 @@ use crate::java::{
                     LoginEvent, PluginMessageEvent, PostLoginEvent, PreLoginEvent,
                     PreTransferEvent,
                 },
-                player::ServerConnectedEvent,
+                player::{GameProfileRequestEvent, ServerConnectedEvent},
             },
             network::{HandshakeIntent, ProtocolState, ProtocolVersion},
             proxy::{Player, ServerConnection, server::RegisteredServer},
@@ -544,6 +544,92 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PluginMessageEvent>
         // Velocity's ForwardResult has no "replace payload" concept, so
         // PluginMessageResult::Replace cannot be expressed through this bridge.
         // The phase (Configuration/Play) has no equivalent on Velocity's event and is dropped.
+        Ok(())
+    }
+}
+
+// GameProfileRequestEvent
+
+impl<'local> TryFromInfrarustEvent<'local, infrarust_api::events::GameProfileRequestEvent>
+    for GameProfileRequestEvent<'local>
+{
+    fn try_from_infrarust_event(
+        value: &infrarust_api::events::GameProfileRequestEvent,
+        env: &mut ::jni::Env<'local>,
+        plugin_context_handle: PluginContextHandle,
+    ) -> Result<Self, TryFromInfrarustEventError> {
+        // virtual_host has no equivalent on the 4-arg InfrarustInboundConnection
+        // constructor and is dropped (same as the PreLoginEvent bridge).
+        let remote_addr = value
+            .remote_addr
+            .to_jni(env)
+            .map_err(TryFromInfrarustEventError::Java)?;
+        let protocol_version = value
+            .protocol_version
+            .to_jni(env)
+            .map_err(TryFromInfrarustEventError::Java)?;
+        let protocol_state = ProtocolState::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
+        let handshake_intent =
+            HandshakeIntent::LOGIN(env).map_err(TryFromInfrarustEventError::Java)?;
+
+        let inbound_connection = InfrarustInboundConnection::new(
+            env,
+            remote_addr,
+            protocol_version,
+            protocol_state,
+            handshake_intent,
+        )
+        .map_err(TryFromInfrarustEventError::Java)?;
+
+        let original_profile = value
+            .original()
+            .clone()
+            .to_jni(env)
+            .map_err(TryFromInfrarustEventError::Java)?;
+
+        let event = GameProfileRequestEvent::new(
+            env,
+            inbound_connection,
+            original_profile,
+            value.online_mode,
+        )
+        .map_err(TryFromInfrarustEventError::Java)?;
+
+        // If a prior infrarust listener already modified the profile, surface the
+        // current profile to Velocity plugins via setGameProfile.
+        if value.is_modified() {
+            let current_profile = value
+                .profile
+                .clone()
+                .to_jni(env)
+                .map_err(TryFromInfrarustEventError::Java)?;
+            event
+                .set_game_profile(env, current_profile)
+                .map_err(TryFromInfrarustEventError::Java)?;
+        }
+
+        Ok(event)
+    }
+}
+
+impl<'local> ApplyEventResult<'local, infrarust_api::events::GameProfileRequestEvent>
+    for GameProfileRequestEvent<'local>
+{
+    fn apply_event_result(
+        &self,
+        env: &mut ::jni::Env<'local>,
+        event: &mut infrarust_api::events::GameProfileRequestEvent,
+    ) -> jni::errors::Result<()> {
+        let profile = self.get_game_profile(env)?;
+        let profile = infrarust_api::types::GameProfile::try_from_jni(env, profile)?;
+        // Velocity's getGameProfile() returns the original profile when no plugin
+        // called setGameProfile, so this is a no-op unless a plugin changed it.
+        // A plugin calling setGameProfile(null) resets to the original profile.
+        if profile != *event.original() {
+            event.profile = profile;
+        }
+        // Velocity's GameProfileRequestEvent has no deny mechanism, so the
+        // infrarust denied state cannot be controlled from Velocity plugins.
         Ok(())
     }
 }

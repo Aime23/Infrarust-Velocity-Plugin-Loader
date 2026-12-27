@@ -22,8 +22,8 @@ use crate::java::{
                 PostLoginEvent, PreLoginEvent, PreTransferEvent,
             },
             player::{
-                KickedFromServerEvent, PlayerChannelRegisterEvent, PlayerChatEvent,
-                PlayerChooseInitialServerEvent, PlayerClientBrandEvent,
+                GameProfileRequestEvent, KickedFromServerEvent, PlayerChannelRegisterEvent,
+                PlayerChatEvent, PlayerChooseInitialServerEvent, PlayerClientBrandEvent,
                 PlayerResourcePackStatusEvent, PlayerSettingsChangedEvent, ServerConnectedEvent,
                 ServerPostConnectEvent, ServerPreConnectEvent,
             },
@@ -148,6 +148,10 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
                 (
                     PluginMessageEvent,
                     infrarust_api::events::PluginMessageEvent
+                ),
+                (
+                    GameProfileRequestEvent,
+                    infrarust_api::events::GameProfileRequestEvent
                 )
             ]
         );
