@@ -8,17 +8,14 @@ import java.lang.annotation.Target;
 /**
  * Annotation to map a Java primitive type parameter to a custom Rust type.
  *
- * <p>
- * This annotation is used for parameters in native methods and regular methods where a Java
+ * <p>This annotation is used for parameters in native methods and regular methods where a Java
  * primitive (typically {@code long}) is used to represent a Rust type that transparently wraps the
  * primitive (such as a handle or pointer type).
  *
- * <p>
- * This requires a corresponding "unsafe RustType => javaPrimitive" type mapping to be provided via
- * --type-map or in a type mapping file.
+ * <p>This requires a corresponding "unsafe RustType => javaPrimitive" type mapping to be provided
+ * via --type-map or in a type mapping file.
  *
- * <p>
- * <b>Usage example:</b>
+ * <p><b>Usage example:</b>
  *
  * <pre>
  * public class MyClass {
@@ -37,16 +34,14 @@ import java.lang.annotation.Target;
  * }
  * </pre>
  *
- * <p>
- * <b>Type mapping requirement:</b>
+ * <p><b>Type mapping requirement:</b>
  *
  * <pre>
  * unsafe ThingHandle => long
  * unsafe RawFd => int
  * </pre>
  *
- * <p>
- * The generated Rust binding will use the custom type instead of the primitive:
+ * <p>The generated Rust binding will use the custom type instead of the primitive:
  *
  * <pre>
  * fn process_handle(&amp;self, env: &amp;mut Env, thing: ThingHandle) -> Result&lt;JString&gt;
@@ -57,10 +52,10 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.PARAMETER, ElementType.FIELD})
 public @interface RustPrimitive {
-    /**
-     * The Rust type name that this primitive maps to.
-     *
-     * @return the Rust type name (e.g., "ThingHandle", "RawFd")
-     */
-    String value();
+  /**
+   * The Rust type name that this primitive maps to.
+   *
+   * @return the Rust type name (e.g., "ThingHandle", "RawFd")
+   */
+  String value();
 }

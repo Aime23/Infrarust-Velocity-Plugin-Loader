@@ -4,14 +4,14 @@ import com.velocitypowered.api.proxy.messages.ChannelIdentifier;
 
 public class InfrarustChannelIdentifier implements ChannelIdentifier {
 
-    private final String id;
+  private final String id;
 
-    public InfrarustChannelIdentifier(String id) {
-        this.id = id;
-    }
+  public InfrarustChannelIdentifier(String id) {
+    this.id = id;
+  }
 
-    @Override
-    public String getId() {
-        return this.id;
-    }
+  @Override
+  public String getId() {
+    return this.id;
+  }
 }

@@ -8,18 +8,17 @@ import java.lang.annotation.Target;
 /**
  * Annotation to skip generation of bindings for a Java class, constructor, method, or field.
  *
- * <p>
- * This annotation tells jbindgen to completely skip the annotated element during binding
+ * <p>This annotation tells jbindgen to completely skip the annotated element during binding
  * generation. This is useful for:
+ *
  * <ul>
- * <li>Excluding deprecated or internal APIs</li>
- * <li>Skipping methods that are not needed in Rust</li>
- * <li>Avoiding problematic APIs that cannot be easily bound</li>
- * <li>Reducing the size of generated bindings</li>
+ *   <li>Excluding deprecated or internal APIs
+ *   <li>Skipping methods that are not needed in Rust
+ *   <li>Avoiding problematic APIs that cannot be easily bound
+ *   <li>Reducing the size of generated bindings
  * </ul>
  *
- * <p>
- * <b>Usage examples:</b>
+ * <p><b>Usage examples:</b>
  *
  * <pre>
  * // Skip an entire class
@@ -51,14 +50,12 @@ import java.lang.annotation.Target;
  * }
  * </pre>
  *
- * <p>
- * <b>Note:</b> When applied to a class, the entire class and all its members will be skipped. When
- * applied to individual members, only those members are skipped.
+ * <p><b>Note:</b> When applied to a class, the entire class and all its members will be skipped.
+ * When applied to individual members, only those members are skipped.
  *
  * @see io.github.jni_rs.jbindgen.RustName
  * @since 1.0
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.CONSTRUCTOR, ElementType.METHOD, ElementType.FIELD})
-public @interface RustSkip {
-}
+public @interface RustSkip {}
