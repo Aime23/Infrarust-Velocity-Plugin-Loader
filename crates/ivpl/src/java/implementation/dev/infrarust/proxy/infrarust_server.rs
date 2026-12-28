@@ -193,7 +193,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
     fn native_match_server<'local>(
         env: &mut ::jni::Env<'local>,
         this: InfrarustServer<'local>,
-        arg0: ::jni::objects::JString<'local>,
+        server_name: ::jni::objects::JString<'local>,
     ) -> ::std::result::Result<
         ::jni::objects::JObjectArray<
             'local,
@@ -203,7 +203,28 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         >,
         Self::Error,
     > {
-        todo!()
+        let plugin_context = this.plugin_context_handle(env)?.into_instance();
+        let servers = plugin_context.server_manager().get_all_servers();
+        let server_name = server_name.to_string().to_lowercase();
+        let matched = servers
+            .iter()
+            .filter(|(id, state)| id.to_string().to_lowercase().contains(&server_name));
+
+        let mut servers_obj: Vec<InfrarustRegisteredServer> = Vec::with_capacity(servers.len());
+        for (server_id, _) in matched.into_iter() {
+            let server_name = JString::from_str(env, server_id.as_str())?;
+            servers_obj.push(InfrarustRegisteredServer::new(
+                env,
+                PlayerRegistryHandle::from_instance(Box::new(
+                    plugin_context.player_registry().clone(),
+                )),
+                ConfigServiceHandle::from_instance(Box::new(
+                    plugin_context.config_service().clone(),
+                )),
+                server_name,
+            )?);
+        }
+        servers_obj.to_jni(env)
     }
 
     fn native_get_bound_address<'local>(
