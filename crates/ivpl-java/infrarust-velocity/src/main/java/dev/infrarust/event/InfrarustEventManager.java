@@ -211,6 +211,7 @@ public class InfrarustEventManager extends NativeFinalize implements EventManage
                 if (continuationTask.execute()) {
                     continue;
                 }
+                return;
             } else {
                 // Execute asynchronously
                 handler.pluginContainer.getExecutorService().execute(continuationTask);
