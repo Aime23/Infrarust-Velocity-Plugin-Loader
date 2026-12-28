@@ -100,6 +100,7 @@ bind_java_type! {
         fn get_previous_server() -> ivpl_java_binding::util::optional::Optional,
         fn get_server() -> crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer,
         fn get_server_info() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo,
+        fn is_client_loaded() -> jboolean,
         #[allow(non_snake_case)]
         fn send_plugin_message2_byte_1d {
             name = "sendPluginMessage",

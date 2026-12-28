@@ -206,7 +206,6 @@ bind_java_type! {
             name = "decorations",
             sig = (arg0: JMap) -> "net.kyori.adventure.text.format.StyleSetter",
         },
-        fn detect_cycle(arg0: crate::java::generated::net::kyori::adventure::text::Component),
         static fn empty() -> crate::java::generated::net::kyori::adventure::text::TextComponent,
         static fn entity_nbt {
             name = "entityNBT",
@@ -221,7 +220,6 @@ bind_java_type! {
             name = "entityNBT",
             sig = (arg0: JString, arg1: JString) -> "net.kyori.adventure.text.EntityNBTComponent",
         },
-        fn examinable_properties() -> "java.util.stream.Stream",
         fn font {
             name = "font",
             sig = () -> "net.kyori.adventure.key.Key",
@@ -282,15 +280,6 @@ bind_java_type! {
         fn iterator2_component_iterator_flag_1d {
             name = "iterator",
             sig = (arg0: crate::java::generated::net::kyori::adventure::text::ComponentIteratorType, arg1: crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag[]) -> JIterator,
-        },
-        static fn join_component_like_iterable {
-            name = "join",
-            sig = (arg0: crate::java::generated::net::kyori::adventure::text::ComponentLike, arg1: "java.lang.Iterable") -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        },
-        #[allow(non_snake_case)]
-        static fn join_component_like_component_like_1d {
-            name = "join",
-            sig = (arg0: crate::java::generated::net::kyori::adventure::text::ComponentLike, arg1: crate::java::generated::net::kyori::adventure::text::ComponentLike[]) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
         },
         static fn join_join_configuration_builder_iterable {
             name = "join",
@@ -389,13 +378,9 @@ bind_java_type! {
             name = "object",
             sig = (arg0: "net.kyori.adventure.text.object.ObjectContents") -> "net.kyori.adventure.text.ObjectComponent",
         },
-        fn replace_first_text_string_component_like {
-            name = "replaceFirstText",
-            sig = (arg0: JString, arg1: crate::java::generated::net::kyori::adventure::text::ComponentLike) -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        fn replace_first_text_pattern_function {
-            name = "replaceFirstText",
-            sig = (arg0: "java.util.regex.Pattern", arg1: "java.util.function.Function") -> crate::java::generated::net::kyori::adventure::text::Component,
+        static fn object_object_contents_like {
+            name = "object",
+            sig = (arg0: "net.kyori.adventure.text.object.ObjectContentsLike") -> "net.kyori.adventure.text.ObjectComponent",
         },
         fn replace_text_consumer {
             name = "replaceText",
@@ -404,32 +389,6 @@ bind_java_type! {
         fn replace_text_text_replacement_config {
             name = "replaceText",
             sig = (arg0: "net.kyori.adventure.text.TextReplacementConfig") -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        fn replace_text_string_component_like {
-            name = "replaceText",
-            sig = (arg0: JString, arg1: crate::java::generated::net::kyori::adventure::text::ComponentLike) -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        fn replace_text_pattern_function {
-            name = "replaceText",
-            sig = (arg0: "java.util.regex.Pattern", arg1: "java.util.function.Function") -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        fn replace_text_string_component_like_int {
-            name = "replaceText",
-            sig = (arg0: JString, arg1: crate::java::generated::net::kyori::adventure::text::ComponentLike, arg2: jint) -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        #[allow(non_snake_case)]
-        fn replace_text_string_component_like_int_function2 {
-            name = "replaceText",
-            sig = (arg0: JString, arg1: crate::java::generated::net::kyori::adventure::text::ComponentLike, arg2: "net.kyori.adventure.util.IntFunction2") -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        fn replace_text_pattern_function_int {
-            name = "replaceText",
-            sig = (arg0: "java.util.regex.Pattern", arg1: "java.util.function.Function", arg2: jint) -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        #[allow(non_snake_case)]
-        fn replace_text_pattern_function_int_function2 {
-            name = "replaceText",
-            sig = (arg0: "java.util.regex.Pattern", arg1: "java.util.function.Function", arg2: "net.kyori.adventure.util.IntFunction2") -> crate::java::generated::net::kyori::adventure::text::Component,
         },
         static fn score {
             name = "score",
@@ -945,6 +904,385 @@ bind_java_type! {
 }
 
 bind_java_type! {
+    pub ComponentBuilderApplicable => "net.kyori.adventure.text.ComponentBuilderApplicable",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
+    },
+    methods {
+        fn component_builder_apply(arg0: crate::java::generated::net::kyori::adventure::text::ComponentBuilder),
+    },
+}
+
+bind_java_type! {
+    pub ComponentCompaction => "net.kyori.adventure.text.ComponentCompaction",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
+    },
+    constructors {
+        fn new(),
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static SIMPLIFY_STYLE_FOR_BLANK_COMPONENTS {
+            sig = jboolean,
+            get = SIMPLIFY_STYLE_FOR_BLANK_COMPONENTS,
+        },
+    },
+    methods {
+        static fn compact(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "net.kyori.adventure.text.format.Style") -> crate::java::generated::net::kyori::adventure::text::Component,
+        static fn is_blank(arg0: crate::java::generated::net::kyori::adventure::text::Component) -> jboolean,
+        static fn is_text(arg0: crate::java::generated::net::kyori::adventure::text::Component) -> jboolean,
+        static fn join_text(arg0: crate::java::generated::net::kyori::adventure::text::TextComponent, arg1: crate::java::generated::net::kyori::adventure::text::TextComponent) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        static fn simplify_style_for_blank(arg0: "net.kyori.adventure.text.format.Style", arg1: "net.kyori.adventure.text.format.Style") -> "net.kyori.adventure.text.format.Style",
+    },
+}
+
+bind_java_type! {
+    pub ComponentIterator => "net.kyori.adventure.text.ComponentIterator",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
+    },
+    constructors {
+        fn new(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: crate::java::generated::net::kyori::adventure::text::ComponentIteratorType, arg2: JSet),
+    },
+    methods {
+        fn has_next() -> jboolean,
+        fn next {
+            name = "next",
+            sig = () -> JObject,
+        },
+        #[allow(non_snake_case)]
+        fn next_1 {
+            name = "next",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::Component,
+        },
+    },
+}
+
+bind_java_type! {
+    pub ComponentIteratorFlag => "net.kyori.adventure.text.ComponentIteratorFlag",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag => "net.kyori.adventure.text.ComponentIteratorFlag",
+    },
+    constructors {
+        fn new(arg0: JString, arg1: jint),
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static INCLUDE_HOVER_SHOW_ENTITY_NAME {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
+            get = INCLUDE_HOVER_SHOW_ENTITY_NAME,
+        },
+        #[allow(non_snake_case)]
+        static INCLUDE_HOVER_SHOW_TEXT_COMPONENT {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
+            get = INCLUDE_HOVER_SHOW_TEXT_COMPONENT,
+        },
+        #[allow(non_snake_case)]
+        static INCLUDE_TRANSLATABLE_COMPONENT_ARGUMENTS {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
+            get = INCLUDE_TRANSLATABLE_COMPONENT_ARGUMENTS,
+        },
+    },
+    methods {
+        static fn value_of(arg0: JString) -> crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
+        static fn values() -> crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag[],
+    },
+}
+
+bind_java_type! {
+    pub ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static DEPTH_FIRST {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
+            get = DEPTH_FIRST,
+        },
+        #[allow(non_snake_case)]
+        static BREADTH_FIRST {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
+            get = BREADTH_FIRST,
+        },
+    },
+    methods {
+        fn populate(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "java.util.Deque", arg2: JSet),
+    },
+}
+
+bind_java_type! {
+    pub ComponentIteratorTypeImplBreadthFirst => "net.kyori.adventure.text.ComponentIteratorTypeImpl$BreadthFirst",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
+    },
+    constructors {
+        fn new(),
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static INSTANCE {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
+            get = INSTANCE,
+        },
+    },
+    methods {
+        fn populate(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "java.util.Deque", arg2: JSet),
+    },
+    is_instance_of = {
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
+    },
+}
+
+bind_java_type! {
+    pub ComponentIteratorTypeImplDepthFirst => "net.kyori.adventure.text.ComponentIteratorTypeImpl$DepthFirst",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
+    },
+    constructors {
+        fn new(),
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static INSTANCE {
+            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
+            get = INSTANCE,
+        },
+    },
+    methods {
+        fn populate(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "java.util.Deque", arg2: JSet),
+    },
+    is_instance_of = {
+        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
+    },
+}
+
+bind_java_type! {
+    pub ComponentIteratorTypeImpl => "net.kyori.adventure.text.ComponentIteratorTypeImpl",
+    constructors {
+        fn new(),
+    },
+}
+
+bind_java_type! {
+    pub ComponentLike => "net.kyori.adventure.text.ComponentLike",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::ComponentLike => "net.kyori.adventure.text.ComponentLike",
+    },
+    methods {
+        fn as_component() -> crate::java::generated::net::kyori::adventure::text::Component,
+        static fn as_components {
+            name = "asComponents",
+            sig = (arg0: JList) -> JList,
+        },
+        #[allow(non_snake_case)]
+        static fn as_components2 {
+            name = "asComponents",
+            sig = (arg0: JList, arg1: "java.util.function.Predicate") -> JList,
+        },
+        static fn unbox(arg0: crate::java::generated::net::kyori::adventure::text::ComponentLike) -> crate::java::generated::net::kyori::adventure::text::Component,
+    },
+}
+
+bind_java_type! {
+    pub TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
+        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
+    },
+    methods {
+        fn content {
+            name = "content",
+            sig = () -> JString,
+        },
+        fn content_string {
+            name = "content",
+            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
+        },
+    },
+    is_instance_of = {
+        crate::java::generated::net::kyori::adventure::text::ComponentBuilder,
+    },
+}
+
+bind_java_type! {
+    pub TextComponent => "net.kyori.adventure.text.TextComponent",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
+        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
+        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
+    },
+    methods {
+        fn content {
+            name = "content",
+            sig = () -> JString,
+        },
+        fn content_string {
+            name = "content",
+            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        },
+        fn to_builder {
+            name = "toBuilder",
+            sig = () -> JObject,
+        },
+        #[allow(non_snake_case)]
+        fn to_builder_1 {
+            name = "toBuilder",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::ComponentBuilder,
+        },
+        #[allow(non_snake_case)]
+        fn to_builder_2 {
+            name = "toBuilder",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
+        },
+    },
+}
+
+bind_java_type! {
+    pub TextComponentImplBuilderImpl => "net.kyori.adventure.text.TextComponentImpl$BuilderImpl",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
+        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
+    },
+    constructors {
+        fn new(),
+        fn new_text_component(arg0: crate::java::generated::net::kyori::adventure::text::TextComponent),
+    },
+    methods {
+        fn build {
+            name = "build",
+            sig = () -> JObject,
+        },
+        #[allow(non_snake_case)]
+        fn build_1 {
+            name = "build",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::Component,
+        },
+        #[allow(non_snake_case)]
+        fn build_2 {
+            name = "build",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        },
+        fn content {
+            name = "content",
+            sig = () -> JString,
+        },
+        fn content_string {
+            name = "content",
+            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
+        },
+        fn is_empty() -> jboolean,
+    },
+    is_instance_of = {
+        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
+    },
+}
+
+bind_java_type! {
+    pub TextComponentImpl => "net.kyori.adventure.text.TextComponentImpl",
+    type_map = {
+        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
+        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
+        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
+        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
+    },
+    constructors {
+        fn new(arg0: JList, arg1: "net.kyori.adventure.text.format.Style", arg2: JString),
+    },
+    fields {
+        #[allow(non_snake_case)]
+        static SECTION_CHAR {
+            sig = jchar,
+            get = SECTION_CHAR,
+        },
+        #[allow(non_snake_case)]
+        static EMPTY {
+            sig = crate::java::generated::net::kyori::adventure::text::TextComponent,
+            get = EMPTY,
+        },
+        #[allow(non_snake_case)]
+        static NEWLINE {
+            sig = crate::java::generated::net::kyori::adventure::text::TextComponent,
+            get = NEWLINE,
+        },
+        #[allow(non_snake_case)]
+        static SPACE {
+            sig = crate::java::generated::net::kyori::adventure::text::TextComponent,
+            get = SPACE,
+        },
+    },
+    methods {
+        fn children {
+            name = "children",
+            sig = () -> JList,
+        },
+        fn children_list {
+            name = "children",
+            sig = (arg0: JList) -> crate::java::generated::net::kyori::adventure::text::Component,
+        },
+        #[allow(non_snake_case)]
+        fn children_list_1 {
+            name = "children",
+            sig = (arg0: JList) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        },
+        fn content {
+            name = "content",
+            sig = () -> JString,
+        },
+        fn content_string {
+            name = "content",
+            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        },
+        static fn create(arg0: JList, arg1: "net.kyori.adventure.text.format.Style", arg2: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        #[allow(non_snake_case)]
+        fn create0(arg0: JList, arg1: "net.kyori.adventure.text.format.Style", arg2: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        static fn create_direct(arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        fn equals(arg0: JObject) -> jboolean,
+        fn hash_code() -> jint,
+        fn style {
+            name = "style",
+            sig = () -> "net.kyori.adventure.text.format.Style",
+        },
+        fn style_style {
+            name = "style",
+            sig = (arg0: "net.kyori.adventure.text.format.Style") -> crate::java::generated::net::kyori::adventure::text::Component,
+        },
+        #[allow(non_snake_case)]
+        fn style_style_1 {
+            name = "style",
+            sig = (arg0: "net.kyori.adventure.text.format.Style") -> crate::java::generated::net::kyori::adventure::text::TextComponent,
+        },
+        fn to_builder {
+            name = "toBuilder",
+            sig = () -> JObject,
+        },
+        #[allow(non_snake_case)]
+        fn to_builder_1 {
+            name = "toBuilder",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::ComponentBuilder,
+        },
+        #[allow(non_snake_case)]
+        fn to_builder_2 {
+            name = "toBuilder",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
+        },
+        fn to_string() -> JString,
+        fn warn_when_legacy_formatting_detected() -> "net.kyori.adventure.text.LegacyFormattingDetected",
+    },
+    is_instance_of = {
+        crate::java::generated::net::kyori::adventure::text::TextComponent,
+    },
+}
+
+bind_java_type! {
     pub ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
     type_map = {
         crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
@@ -993,6 +1331,11 @@ bind_java_type! {
         fn build_1 {
             name = "build",
             sig = () -> "net.kyori.adventure.text.BuildableComponent",
+        },
+        #[allow(non_snake_case)]
+        fn build_2 {
+            name = "build",
+            sig = () -> crate::java::generated::net::kyori::adventure::text::Component,
         },
         fn children() -> JList,
         fn click_event_click_event {
@@ -1165,322 +1508,6 @@ bind_java_type! {
     },
 }
 
-bind_java_type! {
-    pub ComponentBuilderApplicable => "net.kyori.adventure.text.ComponentBuilderApplicable",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
-    },
-    methods {
-        fn component_builder_apply(arg0: crate::java::generated::net::kyori::adventure::text::ComponentBuilder),
-    },
-}
-
-bind_java_type! {
-    pub ComponentCompaction => "net.kyori.adventure.text.ComponentCompaction",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
-        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
-    },
-    constructors {
-        fn new(),
-    },
-    fields {
-        #[allow(non_snake_case)]
-        static SIMPLIFY_STYLE_FOR_BLANK_COMPONENTS {
-            sig = jboolean,
-            get = SIMPLIFY_STYLE_FOR_BLANK_COMPONENTS,
-        },
-    },
-    methods {
-        static fn compact(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "net.kyori.adventure.text.format.Style") -> crate::java::generated::net::kyori::adventure::text::Component,
-        static fn is_blank(arg0: crate::java::generated::net::kyori::adventure::text::Component) -> jboolean,
-        static fn is_text(arg0: crate::java::generated::net::kyori::adventure::text::Component) -> jboolean,
-        static fn join_text(arg0: crate::java::generated::net::kyori::adventure::text::TextComponent, arg1: crate::java::generated::net::kyori::adventure::text::TextComponent) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        static fn simplify_style_for_blank(arg0: "net.kyori.adventure.text.format.Style", arg1: "net.kyori.adventure.text.format.Style") -> "net.kyori.adventure.text.format.Style",
-    },
-}
-
-bind_java_type! {
-    pub ComponentInternals => "net.kyori.adventure.text.ComponentInternals",
-    constructors {
-        fn new(),
-    },
-    fields {
-        #[allow(non_snake_case)]
-        static CHILDREN_PROPERTY {
-            sig = JString,
-            get = CHILDREN_PROPERTY,
-        },
-    },
-}
-
-bind_java_type! {
-    pub ComponentIterator => "net.kyori.adventure.text.ComponentIterator",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
-        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
-    },
-    constructors {
-        fn new(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: crate::java::generated::net::kyori::adventure::text::ComponentIteratorType, arg2: JSet),
-    },
-    methods {
-        fn has_next() -> jboolean,
-        fn next {
-            name = "next",
-            sig = () -> JObject,
-        },
-        #[allow(non_snake_case)]
-        fn next_1 {
-            name = "next",
-            sig = () -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-    },
-}
-
-bind_java_type! {
-    pub ComponentIteratorFlag => "net.kyori.adventure.text.ComponentIteratorFlag",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag => "net.kyori.adventure.text.ComponentIteratorFlag",
-    },
-    constructors {
-        fn new(arg0: JString, arg1: jint),
-    },
-    fields {
-        #[allow(non_snake_case)]
-        static INCLUDE_HOVER_SHOW_ENTITY_NAME {
-            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
-            get = INCLUDE_HOVER_SHOW_ENTITY_NAME,
-        },
-        #[allow(non_snake_case)]
-        static INCLUDE_HOVER_SHOW_TEXT_COMPONENT {
-            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
-            get = INCLUDE_HOVER_SHOW_TEXT_COMPONENT,
-        },
-        #[allow(non_snake_case)]
-        static INCLUDE_TRANSLATABLE_COMPONENT_ARGUMENTS {
-            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
-            get = INCLUDE_TRANSLATABLE_COMPONENT_ARGUMENTS,
-        },
-    },
-    methods {
-        static fn value_of(arg0: JString) -> crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag,
-        static fn values() -> crate::java::generated::net::kyori::adventure::text::ComponentIteratorFlag[],
-    },
-}
-
-bind_java_type! {
-    pub ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
-        crate::java::generated::net::kyori::adventure::text::ComponentIteratorType => "net.kyori.adventure.text.ComponentIteratorType",
-    },
-    fields {
-        #[allow(non_snake_case)]
-        static DEPTH_FIRST {
-            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
-            get = DEPTH_FIRST,
-        },
-        #[allow(non_snake_case)]
-        static BREADTH_FIRST {
-            sig = crate::java::generated::net::kyori::adventure::text::ComponentIteratorType,
-            get = BREADTH_FIRST,
-        },
-    },
-    methods {
-        fn populate(arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "java.util.Deque", arg2: JSet),
-    },
-}
-
-bind_java_type! {
-    pub ComponentLike => "net.kyori.adventure.text.ComponentLike",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
-        crate::java::generated::net::kyori::adventure::text::ComponentLike => "net.kyori.adventure.text.ComponentLike",
-    },
-    methods {
-        fn as_component() -> crate::java::generated::net::kyori::adventure::text::Component,
-        static fn as_components {
-            name = "asComponents",
-            sig = (arg0: JList) -> JList,
-        },
-        #[allow(non_snake_case)]
-        static fn as_components2 {
-            name = "asComponents",
-            sig = (arg0: JList, arg1: "java.util.function.Predicate") -> JList,
-        },
-        static fn unbox(arg0: crate::java::generated::net::kyori::adventure::text::ComponentLike) -> crate::java::generated::net::kyori::adventure::text::Component,
-    },
-}
-
-bind_java_type! {
-    pub TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
-        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
-    },
-    methods {
-        fn content {
-            name = "content",
-            sig = () -> JString,
-        },
-        fn content_string {
-            name = "content",
-            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
-        },
-    },
-    is_instance_of = {
-        crate::java::generated::net::kyori::adventure::text::ComponentBuilder,
-    },
-}
-
-bind_java_type! {
-    pub TextComponent => "net.kyori.adventure.text.TextComponent",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::ComponentLike => "net.kyori.adventure.text.ComponentLike",
-        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
-    },
-    methods {
-        fn content {
-            name = "content",
-            sig = () -> JString,
-        },
-        fn content_string {
-            name = "content",
-            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        },
-        fn examinable_properties() -> "java.util.stream.Stream",
-        static fn of_children(arg0: crate::java::generated::net::kyori::adventure::text::ComponentLike[]) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-    },
-}
-
-bind_java_type! {
-    pub TextComponentImplBuilderImpl => "net.kyori.adventure.text.TextComponentImpl$BuilderImpl",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
-        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
-    },
-    constructors {
-        fn new(),
-        fn new_text_component(arg0: crate::java::generated::net::kyori::adventure::text::TextComponent),
-    },
-    methods {
-        fn build {
-            name = "build",
-            sig = () -> JObject,
-        },
-        #[allow(non_snake_case)]
-        fn build_1 {
-            name = "build",
-            sig = () -> "net.kyori.adventure.text.BuildableComponent",
-        },
-        #[allow(non_snake_case)]
-        fn build_2 {
-            name = "build",
-            sig = () -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        },
-        fn content {
-            name = "content",
-            sig = () -> JString,
-        },
-        fn content_string {
-            name = "content",
-            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
-        },
-        fn is_empty() -> jboolean,
-    },
-    is_instance_of = {
-        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
-    },
-}
-
-bind_java_type! {
-    pub TextComponentImpl => "net.kyori.adventure.text.TextComponentImpl",
-    type_map = {
-        crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
-        crate::java::generated::net::kyori::adventure::text::ComponentBuilder => "net.kyori.adventure.text.ComponentBuilder",
-        crate::java::generated::net::kyori::adventure::text::TextComponent => "net.kyori.adventure.text.TextComponent",
-        crate::java::generated::net::kyori::adventure::text::TextComponentBuilder => "net.kyori.adventure.text.TextComponent$Builder",
-    },
-    constructors {
-        fn new(arg0: JList, arg1: "net.kyori.adventure.text.format.Style", arg2: JString),
-    },
-    fields {
-        #[allow(non_snake_case)]
-        static SECTION_CHAR {
-            sig = jchar,
-            get = SECTION_CHAR,
-        },
-        #[allow(non_snake_case)]
-        static EMPTY {
-            sig = crate::java::generated::net::kyori::adventure::text::TextComponent,
-            get = EMPTY,
-        },
-        #[allow(non_snake_case)]
-        static NEWLINE {
-            sig = crate::java::generated::net::kyori::adventure::text::TextComponent,
-            get = NEWLINE,
-        },
-        #[allow(non_snake_case)]
-        static SPACE {
-            sig = crate::java::generated::net::kyori::adventure::text::TextComponent,
-            get = SPACE,
-        },
-    },
-    methods {
-        fn children_list {
-            name = "children",
-            sig = (arg0: JList) -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        #[allow(non_snake_case)]
-        fn children_list_1 {
-            name = "children",
-            sig = (arg0: JList) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        },
-        fn content {
-            name = "content",
-            sig = () -> JString,
-        },
-        fn content_string {
-            name = "content",
-            sig = (arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        },
-        static fn create(arg0: JList, arg1: "net.kyori.adventure.text.format.Style", arg2: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        #[allow(non_snake_case)]
-        fn create0(arg0: JList, arg1: "net.kyori.adventure.text.format.Style", arg2: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        static fn create_direct(arg0: JString) -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        fn equals(arg0: JObject) -> jboolean,
-        fn hash_code() -> jint,
-        fn style_style {
-            name = "style",
-            sig = (arg0: "net.kyori.adventure.text.format.Style") -> crate::java::generated::net::kyori::adventure::text::Component,
-        },
-        #[allow(non_snake_case)]
-        fn style_style_1 {
-            name = "style",
-            sig = (arg0: "net.kyori.adventure.text.format.Style") -> crate::java::generated::net::kyori::adventure::text::TextComponent,
-        },
-        fn to_builder {
-            name = "toBuilder",
-            sig = () -> crate::java::generated::net::kyori::adventure::text::ComponentBuilder,
-        },
-        #[allow(non_snake_case)]
-        fn to_builder_1 {
-            name = "toBuilder",
-            sig = () -> crate::java::generated::net::kyori::adventure::text::TextComponentBuilder,
-        },
-        #[allow(non_snake_case)]
-        fn to_builder_2 {
-            name = "toBuilder",
-            sig = () -> "net.kyori.adventure.util.Buildable$Builder",
-        },
-        fn to_string() -> JString,
-        fn warn_when_legacy_formatting_detected() -> "net.kyori.adventure.text.LegacyFormattingDetected",
-    },
-    is_instance_of = {
-        crate::java::generated::net::kyori::adventure::text::TextComponent,
-    },
-}
-
 
 /// Initialize all Java bindings in this module.
 ///
@@ -1494,17 +1521,19 @@ bind_java_type! {
 pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni::errors::Result<()> {
     let _ = ComponentAPI::get(env, loader)?;
     let _ = ComponentApplicableAPI::get(env, loader)?;
-    let _ = ComponentBuilderAPI::get(env, loader)?;
     let _ = ComponentBuilderApplicableAPI::get(env, loader)?;
     let _ = ComponentCompactionAPI::get(env, loader)?;
-    let _ = ComponentInternalsAPI::get(env, loader)?;
     let _ = ComponentIteratorAPI::get(env, loader)?;
     let _ = ComponentIteratorFlagAPI::get(env, loader)?;
     let _ = ComponentIteratorTypeAPI::get(env, loader)?;
+    let _ = ComponentIteratorTypeImplBreadthFirstAPI::get(env, loader)?;
+    let _ = ComponentIteratorTypeImplDepthFirstAPI::get(env, loader)?;
+    let _ = ComponentIteratorTypeImplAPI::get(env, loader)?;
     let _ = ComponentLikeAPI::get(env, loader)?;
     let _ = TextComponentBuilderAPI::get(env, loader)?;
     let _ = TextComponentAPI::get(env, loader)?;
     let _ = TextComponentImplBuilderImplAPI::get(env, loader)?;
     let _ = TextComponentImplAPI::get(env, loader)?;
+    let _ = ComponentBuilderAPI::get(env, loader)?;
     Ok(())
 }

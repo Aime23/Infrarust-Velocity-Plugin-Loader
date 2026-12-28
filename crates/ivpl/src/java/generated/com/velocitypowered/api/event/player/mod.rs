@@ -306,9 +306,12 @@ bind_java_type! {
     },
     constructors {
         fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer, arg2: crate::java::generated::net::kyori::adventure::text::Component, arg3: jboolean, arg4: crate::java::generated::com::velocitypowered::api::event::player::KickedFromServerEventServerKickResult),
+        #[allow(non_snake_case)]
+        fn new6(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player, arg1: crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer, arg2: crate::java::generated::net::kyori::adventure::text::Component, arg3: crate::java::generated::net::kyori::adventure::text::Component, arg4: jboolean, arg5: crate::java::generated::com::velocitypowered::api::event::player::KickedFromServerEventServerKickResult),
     },
     methods {
         fn get_player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
+        fn get_player_friendly_kick_message() -> crate::java::generated::net::kyori::adventure::text::Component,
         fn get_result {
             name = "getResult",
             sig = () -> crate::java::generated::com::velocitypowered::api::event::ResultedEventResult,
@@ -455,6 +458,20 @@ bind_java_type! {
     },
     methods {
         fn get_brand() -> JString,
+        fn get_player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
+        fn to_string() -> JString,
+    },
+}
+
+bind_java_type! {
+    pub PlayerClientLoadedWorldEvent => "com.velocitypowered.api.event.player.PlayerClientLoadedWorldEvent",
+    type_map = {
+        crate::java::generated::com::velocitypowered::api::proxy::Player => "com.velocitypowered.api.proxy.Player",
+    },
+    constructors {
+        fn new(arg0: crate::java::generated::com::velocitypowered::api::proxy::Player),
+    },
+    methods {
         fn get_player() -> crate::java::generated::com::velocitypowered::api::proxy::Player,
         fn to_string() -> JString,
     },
@@ -860,6 +877,7 @@ pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni:
     let _ = PlayerChatEventAPI::get(env, loader)?;
     let _ = PlayerChooseInitialServerEventAPI::get(env, loader)?;
     let _ = PlayerClientBrandEventAPI::get(env, loader)?;
+    let _ = PlayerClientLoadedWorldEventAPI::get(env, loader)?;
     let _ = PlayerModInfoEventAPI::get(env, loader)?;
     let _ = PlayerResourcePackStatusEventStatusAPI::get(env, loader)?;
     let _ = PlayerResourcePackStatusEventAPI::get(env, loader)?;

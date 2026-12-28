@@ -24,6 +24,7 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::network::ProtocolVersion => "com.velocitypowered.api.network.ProtocolVersion",
         ivpl_java_binding::net::inet_socket_address::InetSocketAddress => "java.net.InetSocketAddress",
         ivpl_java_binding::util::optional::Optional => "java.util.Optional",
+        ivpl_java_binding::util::uuid::UUID => "java.util.UUID",
     },
     methods {
         fn get_handshake_intent() -> crate::java::generated::com::velocitypowered::api::network::HandshakeIntent,
@@ -31,6 +32,7 @@ bind_java_type! {
         fn get_protocol_version() -> crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
         fn get_raw_virtual_host() -> ivpl_java_binding::util::optional::Optional,
         fn get_remote_address() -> ivpl_java_binding::net::inet_socket_address::InetSocketAddress,
+        fn get_session_id() -> ivpl_java_binding::util::uuid::UUID,
         fn get_virtual_host() -> ivpl_java_binding::util::optional::Optional,
         fn is_active() -> jboolean,
     },
@@ -152,6 +154,7 @@ bind_java_type! {
         fn get_previous_server() -> ivpl_java_binding::util::optional::Optional,
         fn get_server() -> crate::java::generated::com::velocitypowered::api::proxy::server::RegisteredServer,
         fn get_server_info() -> crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo,
+        fn is_client_loaded() -> jboolean,
     },
     is_instance_of = {
         crate::java::generated::com::velocitypowered::api::proxy::messages::ChannelMessageSource,

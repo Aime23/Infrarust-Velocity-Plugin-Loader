@@ -418,6 +418,21 @@ bind_java_type! {
             get = MINECRAFT_26_2,
         },
         #[allow(non_snake_case)]
+        static MINECRAFT_26_3 {
+            sig = crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
+            get = MINECRAFT_26_3,
+        },
+        #[allow(non_snake_case)]
+        static MINECRAFT_26_4 {
+            sig = crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
+            get = MINECRAFT_26_4,
+        },
+        #[allow(non_snake_case)]
+        static MINECRAFT_26_4_1 {
+            sig = crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
+            get = MINECRAFT_26_4_1,
+        },
+        #[allow(non_snake_case)]
         static MINIMUM_VERSION {
             sig = crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
             get = MINIMUM_VERSION,

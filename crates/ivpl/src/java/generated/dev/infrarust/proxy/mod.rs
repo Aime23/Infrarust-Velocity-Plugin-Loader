@@ -30,6 +30,7 @@ bind_java_type! {
         crate::java::generated::com::velocitypowered::api::proxy::InboundConnection => "com.velocitypowered.api.proxy.InboundConnection",
         ivpl_java_binding::net::inet_socket_address::InetSocketAddress => "java.net.InetSocketAddress",
         ivpl_java_binding::util::optional::Optional => "java.util.Optional",
+        ivpl_java_binding::util::uuid::UUID => "java.util.UUID",
     },
     constructors {
         fn new(arg0: ivpl_java_binding::net::inet_socket_address::InetSocketAddress, arg1: crate::java::generated::com::velocitypowered::api::network::ProtocolVersion, arg2: crate::java::generated::com::velocitypowered::api::network::ProtocolState, arg3: crate::java::generated::com::velocitypowered::api::network::HandshakeIntent),
@@ -42,6 +43,7 @@ bind_java_type! {
         fn get_protocol_version() -> crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
         fn get_raw_virtual_host() -> ivpl_java_binding::util::optional::Optional,
         fn get_remote_address() -> ivpl_java_binding::net::inet_socket_address::InetSocketAddress,
+        fn get_session_id() -> ivpl_java_binding::util::uuid::UUID,
         fn get_virtual_host() -> ivpl_java_binding::util::optional::Optional,
         fn is_active() -> jboolean,
     },
@@ -78,6 +80,11 @@ bind_java_type! {
             sig = crate::java::handle::PlayerHandle,
             get = player_handle,
         },
+        tokio_handle {
+            name = "tokio_handle",
+            sig = crate::java::handle::RuntimeHandle,
+            get = tokio_handle,
+        },
     },
     methods {
         fn add_custom_chat_completions(arg0: JCollection),
@@ -105,6 +112,7 @@ bind_java_type! {
         fn get_protocol_version() -> crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
         fn get_raw_virtual_host() -> ivpl_java_binding::util::optional::Optional,
         fn get_remote_address() -> ivpl_java_binding::net::inet_socket_address::InetSocketAddress,
+        fn get_session_id() -> ivpl_java_binding::util::uuid::UUID,
         fn get_tab_list() -> "com.velocitypowered.api.proxy.player.TabList",
         fn get_unique_id() -> ivpl_java_binding::util::uuid::UUID,
         fn get_username() -> JString,
@@ -120,9 +128,9 @@ bind_java_type! {
             sig = (arg0: crate::java::generated::net::kyori::adventure::text::Component),
         },
         #[allow(non_snake_case)]
-        fn send_message3 {
+        fn send_message2 {
             name = "sendMessage",
-            sig = (arg0: "net.kyori.adventure.identity.Identity", arg1: crate::java::generated::net::kyori::adventure::text::Component, arg2: "net.kyori.adventure.audience.MessageType"),
+            sig = (arg0: crate::java::generated::net::kyori::adventure::text::Component, arg1: "net.kyori.adventure.chat.ChatType$Bound"),
         },
         #[allow(non_snake_case)]
         fn send_plugin_message2_byte_1d {
