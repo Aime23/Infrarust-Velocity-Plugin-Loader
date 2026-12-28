@@ -11,7 +11,7 @@ use crate::{
         generated::dev::infrarust::proxy::{
             InfrarustPlayer, InfrarustPlayerAPI, InfrarustPlayerNativeInterface,
         },
-        handle::{NewTypeHandle, PlayerHandle},
+        handle::{NewTypeHandle, PlayerHandle, RuntimeHandle},
     },
 };
 
@@ -24,8 +24,11 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         component: crate::java::generated::net::kyori::adventure::text::Component<'local>,
     ) -> ::std::result::Result<(), Self::Error> {
         let player = this.player_handle(env)?.into_instance();
+        let tokio_handle = this.tokio_handle(env)?.into_instance();
         let message = Component::try_from_jni(env, component)?;
-        player.disconnect(message);
+        tokio_handle.block_on(async {
+            player.disconnect(message).await;
+        });
         Ok(())
     }
 
@@ -34,6 +37,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         this: InfrarustPlayer<'local>,
     ) -> ::std::result::Result<(), Self::Error> {
         this.player_handle(env)?.delete_handle();
+        this.tokio_handle(env)?.delete_handle();
         Ok(())
     }
 
@@ -78,6 +82,9 @@ impl<'local> ToJni<'local> for Arc<dyn infrarust_api::player::Player> {
     type Kind = InfrarustPlayer<'local>;
     fn to_jni(self, env: &mut jni::Env<'local>) -> Result<Self::Kind, jni::errors::Error> {
         let handle = PlayerHandle::from_instance(Box::new(self.clone()));
-        InfrarustPlayer::new(env, handle)
+        let tokio_handle = tokio::runtime::Handle::current();
+        let tokio_handle = RuntimeHandle::from_instance(Box::new(tokio_handle));
+
+        InfrarustPlayer::new(env, handle, tokio_handle)
     }
 }

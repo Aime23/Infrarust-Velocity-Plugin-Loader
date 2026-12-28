@@ -35,10 +35,13 @@ import net.kyori.adventure.text.Component;
 public class InfrarustPlayer extends NativeFinalize implements Player {
     @RustPrimitive("crate::java::handle::PlayerHandle")
     protected final long player_handle;
+    @RustPrimitive("crate::java::handle::RuntimeHandle")
+    protected final long tokio_handle;
     private final UUID sessionId = UUID.randomUUID();
 
-    public InfrarustPlayer(@RustPrimitive("crate::java::handle::PlayerHandle") long playerHandle) {
+    public InfrarustPlayer(@RustPrimitive("crate::java::handle::PlayerHandle") long playerHandle, @RustPrimitive("crate::java::handle::RuntimeHandle") long tokioHandle) {
         player_handle = playerHandle;
+        tokio_handle = tokioHandle;
     }
 
     public native void native_finalize();

@@ -70,9 +70,10 @@ bind_java_type! {
         ivpl_java_binding::util::uuid::UUID => "java.util.UUID",
         crate::java::generated::net::kyori::adventure::text::Component => "net.kyori.adventure.text.Component",
         unsafe crate::java::handle::PlayerHandle => long,
+        unsafe crate::java::handle::RuntimeHandle => long,
     },
     constructors {
-        fn new(arg0: crate::java::handle::PlayerHandle),
+        fn new(arg0: crate::java::handle::PlayerHandle, arg1: crate::java::handle::RuntimeHandle),
     },
     fields {
         player_handle {
