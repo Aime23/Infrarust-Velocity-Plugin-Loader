@@ -1,4 +1,7 @@
-bindgen-java-build:
+velocity-bootstrap:
+	cd crates/ivpl-java/infrarust-velocity && mvn -f velocity/pom.xml initialize
+
+bindgen-java-build: velocity-bootstrap
 	cd crates/ivpl-java/infrarust-velocity && mvn package
 bindgen-generate:
 	mkdir -p crates/ivpl/src/java/generated

@@ -5,7 +5,7 @@
 [submodule "crates/ivpl-java/infrarust-velocity/velocity/source"]
 	path = crates/ivpl-java/infrarust-velocity/velocity/source
 	url = https://github.com/PaperMC/Velocity.git
-	branch = rel/3.0.0
+	commit = 5138b837334144ed45e0584ac96f87c174b7883d
 [submodule "vendor/jbindgen"]
 	path = vendor/jbindgen
 	url = https://github.com/Aime23/jbindgen.git

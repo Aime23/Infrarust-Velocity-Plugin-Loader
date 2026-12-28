@@ -27,13 +27,13 @@
         <dependency>
             <groupId>com.velocitypowered</groupId>
             <artifactId>velocity-api</artifactId>
-            <version>3.5.1</version>
+            <version>4.4.1</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.velocitypowered</groupId>
             <artifactId>velocity-proxy</artifactId>
-            <version>3.5.1</version>
+            <version>4.4.1</version>
         </dependency>
         <dependency>
             <groupId>com.google.android</groupId>
@@ -50,72 +50,6 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.1.0</version>
-                <executions>
-                    <!-- Step 1: Apply patches -->
-                    <execution>
-                        <id>apply-patches</id>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>exec</goal>
-                        </goals>
-                        <configuration>
-                            <executable>git</executable>
-                            <workingDirectory>${project.basedir}/velocity/source</workingDirectory>
-                            <arguments>
-                                <argument>apply</argument>
-                                <argument>${project.basedir}/velocity/patch/velocity.patch</argument>
-                            </arguments>
-                            <successCodes>
-                                <successCode>0</successCode>
-                                <successCode>1</successCode>                                <!-- tolerate "already applied" here too -->
-                            </successCodes>
-                        </configuration>
-                    </execution>
-
-                    <!-- Step 2: Build the Gradle submodule -->
-                    <execution>
-                        <id>build-submodule</id>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>exec</goal>
-                        </goals>
-                        <configuration>
-                            <executable>./gradlew</executable>
-                            <workingDirectory>${project.basedir}/velocity/source</workingDirectory>
-                            <arguments>
-                                <argument>build</argument>
-                                <argument>-x</argument>
-                                <argument>test</argument>
-                            </arguments>
-                        </configuration>
-                    </execution>
-
-                    <!-- Step 3: Install the artifact into local Maven repo -->
-                    <execution>
-                        <id>install-submodule-artifact</id>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>exec</goal>
-                        </goals>
-                        <configuration>
-                            <executable>mvn</executable>
-                            <arguments>
-                                <argument>org.apache.maven.plugins:maven-install-plugin:2.3.1:install-file</argument>
-                                <argument>-Dfile=velocity/source/proxy/build/libs/velocity-proxy-3.5.1-all.jar</argument>
-                                <argument>-DgroupId=com.velocitypowered</argument>
-                                <argument>-DartifactId=velocity-proxy</argument>
-                                <argument>-Dversion=3.5.1</argument>
-                                <argument>-Dpackaging=jar</argument>
-                                <argument>-DlocalRepositoryPath=velocity/repository</argument>
-                            </arguments>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>3.6.2</version>
@@ -129,11 +63,13 @@
                 </executions>
                 <configuration>
                     <finalName>shaded</finalName>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
+                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <id>attach-sources</id>
