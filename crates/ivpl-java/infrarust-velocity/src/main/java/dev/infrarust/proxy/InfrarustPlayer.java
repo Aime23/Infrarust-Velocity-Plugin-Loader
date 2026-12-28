@@ -27,7 +27,7 @@ import com.velocitypowered.api.util.ModInfo;
 import com.velocitypowered.api.util.ServerLink;
 import dev.infrarust.NativeFinalize;
 import io.github.jni_rs.jbindgen.RustPrimitive;
-import net.kyori.adventure.audience.MessageType;
+import net.kyori.adventure.chat.ChatType;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -35,6 +35,7 @@ import net.kyori.adventure.text.Component;
 public class InfrarustPlayer extends NativeFinalize implements Player {
     @RustPrimitive("crate::java::handle::PlayerHandle")
     protected final long player_handle;
+    private final UUID sessionId = UUID.randomUUID();
 
     public InfrarustPlayer(@RustPrimitive("crate::java::handle::PlayerHandle") long playerHandle) {
         player_handle = playerHandle;
@@ -68,6 +69,11 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     @Override
     public UUID getUniqueId() {
         return this.native_get_unique_id();
+    }
+
+    @Override
+    public UUID getSessionId() {
+        return this.sessionId;
     }
 
     @Override
@@ -294,8 +300,7 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     }
 
     @Override
-    public void sendMessage(final @NotNull Identity source, final @NotNull Component message,
-            final @NotNull MessageType type) {
+    public void sendMessage(final @NotNull Component message, final @NotNull ChatType.Bound type) {
         this.native_send_message(message);
     }
 }

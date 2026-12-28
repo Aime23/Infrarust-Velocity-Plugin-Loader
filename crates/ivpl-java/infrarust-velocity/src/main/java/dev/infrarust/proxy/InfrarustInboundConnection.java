@@ -2,6 +2,7 @@ package dev.infrarust.proxy;
 
 import java.net.InetSocketAddress;
 import java.util.Optional;
+import java.util.UUID;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import com.velocitypowered.api.network.HandshakeIntent;
 import com.velocitypowered.api.network.ProtocolState;
@@ -16,6 +17,7 @@ public class InfrarustInboundConnection implements InboundConnection {
     private final ProtocolVersion protocolVersion;
     private final ProtocolState protocolState;
     private final HandshakeIntent handshakeIntent;
+    private final UUID sessionId = UUID.randomUUID();
 
 
     public InfrarustInboundConnection(final InetSocketAddress remoteAddress,
@@ -69,6 +71,11 @@ public class InfrarustInboundConnection implements InboundConnection {
     @Override
     public HandshakeIntent getHandshakeIntent() {
         return this.handshakeIntent;
+    }
+
+    @Override
+    public UUID getSessionId() {
+        return this.sessionId;
     }
 
 

@@ -43,6 +43,11 @@ public class InfrarustServerConnection implements ServerConnection {
     }
 
     @Override
+    public boolean isClientLoaded() {
+        return false;
+    }
+
+    @Override
     public boolean sendPluginMessage(ChannelIdentifier identifier, byte[] data) {
         return false;
     }
