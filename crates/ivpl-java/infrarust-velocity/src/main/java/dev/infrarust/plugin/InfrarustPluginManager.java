@@ -36,7 +36,7 @@ public class InfrarustPluginManager extends VelocityPluginManager {
         }
 
         for (PluginDependency dependency : candidate.getDependencies()) {
-            if (!dependency.isOptional() && this.isLoaded(dependency.getId())) {
+            if (!dependency.isOptional() && !this.isLoaded(dependency.getId())) {
                 logger.error("Missing required dependency {} to load {} at {}", dependency.getId(),
                         candidate.getId(), source);
                 return null;
