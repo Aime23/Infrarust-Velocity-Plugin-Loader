@@ -71,6 +71,8 @@ public class InfrarustCommandManager extends NativeFinalize implements CommandMa
     @Override
     public void unregister(CommandMeta meta) {
         this.native_unregister(meta);
+        meta.getAliases().forEach((alias) -> metaByAlias.remove(alias));
+        this.commandByMeta.remove(meta);
     }
 
     private native void native_unregister(CommandMeta meta);
