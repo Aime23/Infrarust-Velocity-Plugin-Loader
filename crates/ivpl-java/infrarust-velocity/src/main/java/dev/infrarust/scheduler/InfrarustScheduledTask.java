@@ -60,5 +60,9 @@ public class InfrarustScheduledTask implements ScheduledTask, Runnable {
     @Override
     public void run() {
         this.consumer.accept(this);
+        if(this.repeat == 0) {
+            this.scheduler.unregisterTask(this);
+            this.status = TaskStatus.FINISHED;
+        }
     }
 }
