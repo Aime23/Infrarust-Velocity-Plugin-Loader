@@ -139,7 +139,8 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let context = this.plugin_context_handle(env)?.into_instance();
 
         // Trigger proxy shutdown
-        let _token = context.proxy_shutdown();
+        let token = context.proxy_shutdown();
+        token.cancel();
         Ok(())
     }
 
