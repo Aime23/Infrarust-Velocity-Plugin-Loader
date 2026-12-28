@@ -1,6 +1,6 @@
 use std::{env, fs, path::PathBuf, process::Command};
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let java_dir =
         PathBuf::from(env::var_os("JAVA_PROJECT_DIR").unwrap_or("infrarust-velocity".into()));
     if !java_dir.is_dir() {
@@ -11,14 +11,33 @@ fn main() {
     }
 
     println!("cargo:rerun-if-changed={}", java_dir.join("src").display());
-    println!(
-        "cargo:rerun-if-changed={}",
-        java_dir.join("velocity/source/proxy").display()
-    );
+    for path in [
+        "velocity/source/proxy",
+        "velocity/source/api",
+        "velocity/pom.xml",
+        "velocity/patch/velocity.patch",
+    ] {
+        println!("cargo:rerun-if-changed={}", java_dir.join(path).display());
+    }
     println!(
         "cargo:rerun-if-changed={}",
         java_dir.join("pom.xml").display()
     );
+
+    let bootstrap_output = Command::new("mvn")
+        .arg("-f")
+        .arg("velocity/pom.xml")
+        .arg("initialize")
+        .current_dir(&java_dir)
+        .output()?;
+    if !bootstrap_output.status.success() {
+        return Err(format!(
+            "Velocity bootstrap failed:\n{}\n{}",
+            String::from_utf8_lossy(&bootstrap_output.stderr),
+            String::from_utf8_lossy(&bootstrap_output.stdout)
+        )
+        .into());
+    }
 
     let mvn_output = Command::new("mvn")
         .args(["package"])
@@ -51,4 +70,5 @@ fn main() {
     fs::copy(jar_file, &dest).expect("Failed to copy JAR to OUT_DIR");
 
     println!("cargo:rustc-env=JAR_PATH={}", dest.display());
+    Ok(())
 }
