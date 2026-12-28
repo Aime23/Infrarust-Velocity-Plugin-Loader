@@ -7,7 +7,8 @@ use crate::java::{
             InfrarustCommandManager, InfrarustCommandManagerAPI,
             InfrarustCommandManagerNativeInterface,
         },
-    }, handle::{NewTypeHandle, PluginContextHandle},
+    },
+    handle::{NewTypeHandle, PluginContextHandle},
 };
 
 impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
@@ -47,7 +48,7 @@ impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
         class: ::jni::objects::JClass<'local>,
-        plugin_context_handle: PluginContextHandle
+        plugin_context_handle: PluginContextHandle,
     ) -> ::std::result::Result<(), Self::Error> {
         plugin_context_handle.delete_handle();
         Ok(())

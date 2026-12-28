@@ -36,7 +36,7 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         env: &mut ::jni::Env<'local>,
         class: ::jni::objects::JClass<'local>,
         player_handle: PlayerHandle,
-        tokio_handle: RuntimeHandle
+        tokio_handle: RuntimeHandle,
     ) -> ::std::result::Result<(), Self::Error> {
         player_handle.delete_handle();
         tokio_handle.delete_handle();
