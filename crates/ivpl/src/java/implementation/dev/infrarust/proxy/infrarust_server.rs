@@ -103,7 +103,7 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
     ) -> ::std::result::Result<Optional<'local>, Self::Error> {
         let plugin_context = this.plugin_context_handle(env)?.into_instance();
         let servers = plugin_context.server_manager().get_all_servers();
-        let server_name_rs = server_name.to_string().to_lowercase();
+        let server_name_rs = server_name.to_string();
         if let Some(matched) = servers
             .iter()
             .find(|(id, state)| id.to_string().eq(&server_name_rs))
