@@ -23,6 +23,7 @@ public class InfrarustTaskBuilder extends NativeFinalize implements Scheduler.Ta
     public InfrarustTaskBuilder(
             @RustPrimitive("crate::java::handle::SchedulerServiceHandle") long schedulerHandle,
             InfrarustScheduler scheduler, Object plugin, Runnable runnable) {
+        super(() -> native_finalize(schedulerHandle));
         this.scheduler_handle = schedulerHandle;
         this.scheduler = scheduler;
         this.plugin = plugin;
@@ -33,6 +34,7 @@ public class InfrarustTaskBuilder extends NativeFinalize implements Scheduler.Ta
     public InfrarustTaskBuilder(
             @RustPrimitive("crate::java::handle::SchedulerServiceHandle") long schedulerHandle,
             InfrarustScheduler scheduler, Object plugin, Consumer<ScheduledTask> consumer) {
+        super(() -> native_finalize(schedulerHandle));
         this.scheduler_handle = schedulerHandle;
         this.scheduler = scheduler;
         this.plugin = plugin;
@@ -40,7 +42,8 @@ public class InfrarustTaskBuilder extends NativeFinalize implements Scheduler.Ta
         this.consumer = consumer;
     }
 
-    public native void native_finalize();
+    public static native void native_finalize(
+            @RustPrimitive("crate::java::handle::SchedulerServiceHandle") long schedulerHandle);
 
     private native long clone_handle();
 

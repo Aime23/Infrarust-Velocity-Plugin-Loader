@@ -2,7 +2,7 @@ use std::{pin::Pin, time::Duration};
 
 use infrarust_api::services::TaskHandle;
 use ivpl_java_binding::util::uuid::UUID;
-use jni::{Env, refs::Weak, sys::JNIEnv, vm::JavaVM};
+use jni::{Env, objects::JClass, refs::Weak, sys::JNIEnv, vm::JavaVM};
 use tokio::runtime::Handle;
 
 use crate::java::{
@@ -28,9 +28,10 @@ impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
 
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
-        this: InfrarustScheduler<'local>,
+        class: ::jni::objects::JClass<'local>,
+        plugin_context_handle: PluginContextHandle
     ) -> ::std::result::Result<(), Self::Error> {
-        this.plugin_context_handle(env)?.delete_handle();
+        plugin_context_handle.delete_handle();
         Ok(())
     }
 

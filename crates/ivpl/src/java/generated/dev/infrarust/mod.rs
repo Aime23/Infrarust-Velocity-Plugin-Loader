@@ -26,16 +26,10 @@ bind_java_type! {
 bind_java_type! {
     pub NativeFinalize => "dev.infrarust.NativeFinalize",
     constructors {
-        fn new(),
+        fn new(arg0: "java.lang.Runnable"),
     },
     methods {
         fn close(),
-    },
-    native_methods {
-        fn native_finalize {
-            name = "native_finalize",
-            sig = (),
-        },
     },
 }
 

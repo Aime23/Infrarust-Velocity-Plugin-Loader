@@ -1,5 +1,6 @@
 use infrarust_api::{
     prelude::{ConfigService, PlayerRegistry},
+    services::{config_service, player_registry},
     types::ServerId,
 };
 use ivpl_java_binding::{
@@ -21,7 +22,7 @@ use crate::{
                 },
             },
         },
-        handle::NewTypeHandle,
+        handle::{ConfigServiceHandle, NewTypeHandle, PlayerRegistryHandle},
     },
 };
 
@@ -68,10 +69,12 @@ impl InfrarustRegisteredServerNativeInterface for InfrarustRegisteredServerAPI {
 
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
-        this: InfrarustRegisteredServer<'local>,
+        class: ::jni::objects::JClass<'local>,
+        player_registry_handle: PlayerRegistryHandle,
+        config_service_handle: ConfigServiceHandle,
     ) -> ::std::result::Result<(), Self::Error> {
-        this.config_service_handle(env)?.delete_handle();
-        this.player_registry_handle(env)?.delete_handle();
+        player_registry_handle.delete_handle();
+        config_service_handle.delete_handle();
         Ok(())
     }
 }

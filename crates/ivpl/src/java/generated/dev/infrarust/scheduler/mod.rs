@@ -5,7 +5,6 @@ use jni::bind_java_type;
 bind_java_type! {
     pub InfrarustScheduledTask => "dev.infrarust.scheduler.InfrarustScheduledTask",
     type_map = {
-        crate::java::generated::dev::infrarust::NativeFinalize => "dev.infrarust.NativeFinalize",
         crate::java::generated::dev::infrarust::scheduler::InfrarustScheduler => "dev.infrarust.scheduler.InfrarustScheduler",
         ivpl_java_binding::util::uuid::UUID => "java.util.UUID",
         unsafe crate::java::handle::TaskHandle => long,
@@ -20,15 +19,6 @@ bind_java_type! {
         fn run(),
         fn status() -> "com.velocitypowered.api.scheduler.TaskStatus",
         fn uuid() -> ivpl_java_binding::util::uuid::UUID,
-    },
-    native_methods {
-        pub fn native_finalize {
-            name = "native_finalize",
-            sig = (),
-        },
-    },
-    is_instance_of = {
-        crate::java::generated::dev::infrarust::NativeFinalize,
     },
 }
 
@@ -73,9 +63,9 @@ bind_java_type! {
             name = "clone_handle",
             sig = () -> jlong,
         },
-        pub fn native_finalize {
+        pub static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::PluginContextHandle),
         },
         fn native_register_task {
             name = "native_register_task",
@@ -131,9 +121,9 @@ bind_java_type! {
             name = "clone_handle",
             sig = () -> jlong,
         },
-        pub fn native_finalize {
+        pub static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::SchedulerServiceHandle),
         },
     },
     is_instance_of = {

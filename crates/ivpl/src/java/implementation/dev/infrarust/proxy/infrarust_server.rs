@@ -9,10 +9,8 @@ use jni::{
 };
 
 use crate::{
-    handle::Handle,
-    java::{
-        ToJni, ToJniArray,
-        generated::dev::infrarust::{
+    handle::Handle, java::{
+        ToJni, ToJniArray, generated::dev::infrarust::{
             command::InfrarustCommandManager,
             event::InfrarustEventManager,
             plugin::InfrarustPluginManager,
@@ -21,9 +19,7 @@ use crate::{
                 InfrarustServerNativeInterface, server::InfrarustRegisteredServer,
             },
             scheduler::InfrarustScheduler,
-        },
-        handle::{ConfigServiceHandle, NewTypeHandle, PlayerRegistryHandle, PluginContextHandle},
-        implementation::dev::infrarust::event::infrarust_event_manager,
+        }, handle::{ConfigServiceHandle, NewTypeHandle, PlayerRegistryHandle, PluginContextHandle, RuntimeHandle}, implementation::dev::infrarust::event::infrarust_event_manager,
     },
 };
 
@@ -149,10 +145,12 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
 
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
-        this: InfrarustServer<'local>,
+        class: ::jni::objects::JClass<'local>,
+        plugin_context_handle: PluginContextHandle,
+        tokio_handle: RuntimeHandle,
     ) -> Result<(), Self::Error> {
-        // Free the handle memory
-        this.plugin_context_handle(env)?.delete_handle();
+        plugin_context_handle.delete_handle();
+        tokio_handle.delete_handle();
         Ok(())
     }
 

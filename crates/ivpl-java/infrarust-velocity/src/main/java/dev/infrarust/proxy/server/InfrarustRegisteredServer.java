@@ -29,12 +29,15 @@ public class InfrarustRegisteredServer extends NativeFinalize implements Registe
             @RustPrimitive("crate::java::handle::PlayerRegistryHandle") long playerRegistryHandle,
             @RustPrimitive("crate::java::handle::ConfigServiceHandle") long configServiceHandle,
             String serverId) {
+        super(() -> native_finalize(playerRegistryHandle, configServiceHandle));
         player_registry_handle = playerRegistryHandle;
         config_service_handle = configServiceHandle;
         server_id = serverId;
     }
 
-    public native void native_finalize();
+    public static native void native_finalize(
+            @RustPrimitive("crate::java::handle::PlayerRegistryHandle") long playerRegistryHandle,
+            @RustPrimitive("crate::java::handle::ConfigServiceHandle") long configServiceHandle);
 
     private native ServerInfo native_get_server_info();
 

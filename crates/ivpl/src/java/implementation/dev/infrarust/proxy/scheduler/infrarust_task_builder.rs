@@ -1,3 +1,5 @@
+use jni::objects::JClass;
+
 use crate::java::{
     generated::dev::infrarust::scheduler::{
         InfrarustTaskBuilder, InfrarustTaskBuilderAPI, InfrarustTaskBuilderNativeInterface,
@@ -20,9 +22,10 @@ impl InfrarustTaskBuilderNativeInterface for InfrarustTaskBuilderAPI {
 
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
-        this: InfrarustTaskBuilder<'local>,
+        class: ::jni::objects::JClass<'local>,
+        scheduler_handle: SchedulerServiceHandle,
     ) -> ::std::result::Result<(), Self::Error> {
-        this.scheduler_handle(env)?.delete_handle();
+        scheduler_handle.delete_handle();
         Ok(())
     }
 }

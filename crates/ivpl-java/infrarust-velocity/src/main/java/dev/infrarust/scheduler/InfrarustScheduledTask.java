@@ -8,7 +8,7 @@ import com.velocitypowered.api.scheduler.TaskStatus;
 import dev.infrarust.NativeFinalize;
 import io.github.jni_rs.jbindgen.RustPrimitive;
 
-public class InfrarustScheduledTask extends NativeFinalize implements ScheduledTask, Runnable {
+public class InfrarustScheduledTask implements ScheduledTask, Runnable {
 
     @RustPrimitive("crate::java::handle::TaskHandle")
     private final long taskHandle;
@@ -32,8 +32,6 @@ public class InfrarustScheduledTask extends NativeFinalize implements ScheduledT
         this.delay = delay;
         this.repeat = repeat;
     }
-
-    public native void native_finalize();
 
     @Override
     public @NotNull Object plugin() {

@@ -61,12 +61,13 @@ public class InfrarustEventManager extends NativeFinalize implements EventManage
     public InfrarustEventManager(
             @RustPrimitive("crate::java::handle::PluginContextHandle") final long plugin_context_handle,
             final PluginManager pluginManager) {
+        super(() -> native_finalize(plugin_context_handle));
         this.plugin_context_handle = plugin_context_handle;
         this.pluginManager = pluginManager;
         this.native_initialize();
     }
 
-    private native void native_finalize();
+    private static native void native_finalize(@RustPrimitive("crate::java::handle::PluginContextHandle") final long plugin_context_handle);
 
     private native void native_initialize();
 

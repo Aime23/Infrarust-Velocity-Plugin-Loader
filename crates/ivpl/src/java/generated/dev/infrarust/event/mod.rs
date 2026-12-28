@@ -18,10 +18,6 @@ bind_java_type! {
 }
 
 bind_java_type! {
-    pub InfrarustEventManager1 => "dev.infrarust.event.InfrarustEventManager$1",
-}
-
-bind_java_type! {
     pub InfrarustEventManagerAsyncLevel => "dev.infrarust.event.InfrarustEventManager$AsyncLevel",
     type_map = {
         crate::java::generated::dev::infrarust::event::InfrarustEventManagerAsyncLevel => "dev.infrarust.event.InfrarustEventManager$AsyncLevel",
@@ -174,9 +170,9 @@ bind_java_type! {
         fn unregister_listeners(arg0: JObject),
     },
     native_methods {
-        fn native_finalize {
+        static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::PluginContextHandle),
         },
         fn native_initialize {
             name = "native_initialize",
@@ -201,7 +197,6 @@ bind_java_type! {
 /// * `loader` - The LoaderContext to use for loading classes
 pub fn jni_init(env: &::jni::Env, loader: &::jni::refs::LoaderContext) -> ::jni::errors::Result<()> {
     let _ = EventHandlerBuilderAPI::get(env, loader)?;
-    let _ = InfrarustEventManager1API::get(env, loader)?;
     let _ = InfrarustEventManagerAsyncLevelAPI::get(env, loader)?;
     let _ = InfrarustEventManagerContinuationTaskAPI::get(env, loader)?;
     let _ = InfrarustEventManagerEventHandlingMethodAPI::get(env, loader)?;

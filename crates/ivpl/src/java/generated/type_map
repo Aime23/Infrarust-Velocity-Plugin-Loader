@@ -139,7 +139,6 @@ crate::java::generated::dev::infrarust::command::invocation::SimpleCommandInvoca
 crate::java::generated::dev::infrarust::console::InfrarustConsole => "dev.infrarust.console.InfrarustConsole"
 crate::java::generated::dev::infrarust::event::EventHandlerBuilder => "dev.infrarust.event.EventHandlerBuilder"
 crate::java::generated::dev::infrarust::event::InfrarustEventManager => "dev.infrarust.event.InfrarustEventManager"
-crate::java::generated::dev::infrarust::event::InfrarustEventManager1 => "dev.infrarust.event.InfrarustEventManager$1"
 crate::java::generated::dev::infrarust::event::InfrarustEventManagerAsyncLevel => "dev.infrarust.event.InfrarustEventManager$AsyncLevel"
 crate::java::generated::dev::infrarust::event::InfrarustEventManagerContinuationTask => "dev.infrarust.event.InfrarustEventManager$ContinuationTask"
 crate::java::generated::dev::infrarust::event::InfrarustEventManagerEventHandlingMethod => "dev.infrarust.event.InfrarustEventManager$EventHandlingMethod"

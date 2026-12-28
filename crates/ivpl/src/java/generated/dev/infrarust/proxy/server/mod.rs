@@ -58,9 +58,9 @@ bind_java_type! {
         },
     },
     native_methods {
-        pub fn native_finalize {
+        pub static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::PlayerRegistryHandle, arg1: crate::java::handle::ConfigServiceHandle),
         },
         fn native_get_players_connected {
             name = "native_get_players_connected",

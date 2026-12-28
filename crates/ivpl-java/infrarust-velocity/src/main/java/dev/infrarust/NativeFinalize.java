@@ -6,11 +6,9 @@ public abstract class NativeFinalize implements AutoCloseable {
     private static final Cleaner cleaner = Cleaner.create();
     private final Cleaner.Cleanable cleanable;
 
-    protected NativeFinalize() {
-        cleanable = cleaner.register(this, this::native_finalize);
+    protected NativeFinalize(Runnable cleanup) {
+        cleanable = cleaner.register(this, cleanup);
     }
-
-    private native void native_finalize();
 
     public void close() {
         cleanable.clean();

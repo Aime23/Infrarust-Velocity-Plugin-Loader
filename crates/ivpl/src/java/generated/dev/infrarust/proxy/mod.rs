@@ -166,9 +166,9 @@ bind_java_type! {
             name = "native_disconnect",
             sig = (arg0: crate::java::generated::net::kyori::adventure::text::Component),
         },
-        pub fn native_finalize {
+        pub static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::PlayerHandle, arg1: crate::java::handle::RuntimeHandle),
         },
         fn native_get_current_server {
             name = "native_get_current_server",
@@ -289,9 +289,9 @@ bind_java_type! {
         fn unregister_server(arg0: crate::java::generated::com::velocitypowered::api::proxy::server::ServerInfo),
     },
     native_methods {
-        pub fn native_finalize {
+        pub static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::PluginContextHandle, arg1: crate::java::handle::RuntimeHandle),
         },
         pub fn native_get_all_players {
             name = "native_get_all_players",

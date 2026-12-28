@@ -41,6 +41,7 @@ public class InfrarustServer extends NativeFinalize implements ProxyServer {
     public InfrarustServer(
             @RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle,
             @RustPrimitive("crate::java::handle::RuntimeHandle") long runtime_handle) {
+        super(()->native_finalize(plugin_context_handle, runtime_handle));
         this.plugin_context_handle = plugin_context_handle;
         this.runtime_handle = runtime_handle;
         this.pluginManager = new InfrarustPluginManager(this);
@@ -50,7 +51,9 @@ public class InfrarustServer extends NativeFinalize implements ProxyServer {
         this.commandManager = native_get_command_manager(plugin_context_handle, this);
     }
 
-    public native void native_finalize();
+    public static native void native_finalize(
+            @RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle,
+            @RustPrimitive("crate::java::handle::RuntimeHandle") long runtime_handle);
 
     public static native InfrarustEventManager native_get_event_manager(
             @RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle,

@@ -25,12 +25,14 @@ public class InfrarustCommandManager extends NativeFinalize implements CommandMa
 
     public InfrarustCommandManager(
             @RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle) {
+        super(() -> native_finalize(plugin_context_handle));
         this.plugin_context_handle = plugin_context_handle;
         this.metaByAlias = new HashMap<>();
         this.commandByMeta = new HashMap<>();
     }
 
-    private native void native_finalize();
+    private static native void native_finalize(
+            @RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle);
 
     @Override
     public CommandMeta.Builder metaBuilder(String alias) {
@@ -72,7 +74,6 @@ public class InfrarustCommandManager extends NativeFinalize implements CommandMa
     }
 
     private native void native_unregister(CommandMeta meta);
-
 
     @Override
     public @Nullable CommandMeta getCommandMeta(String alias) {

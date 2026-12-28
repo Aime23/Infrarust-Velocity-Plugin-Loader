@@ -32,9 +32,7 @@ use crate::java::{
         dev::infrarust::event::{
             InfrarustEventManager, InfrarustEventManagerAPI, InfrarustEventManagerNativeInterface,
         },
-    },
-    handle::NewTypeHandle,
-    implementation::dev::infrarust::events::{ApplyEventResult, TryFromInfrarustEvent},
+    }, handle::{NewTypeHandle, PluginContextHandle}, implementation::dev::infrarust::events::{ApplyEventResult, TryFromInfrarustEvent},
 };
 
 macro_rules! register_events {
@@ -58,9 +56,9 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
 
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
-        this: InfrarustEventManager<'local>,
+        class: ::jni::objects::JClass<'local>,
+        plugin_context_handle: PluginContextHandle
     ) -> ::std::result::Result<(), Self::Error> {
-        let plugin_context_handle = this.plugin_context_handle(env)?;
         plugin_context_handle.delete_handle();
         Ok(())
     }

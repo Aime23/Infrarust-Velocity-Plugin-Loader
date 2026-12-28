@@ -1,4 +1,4 @@
-use infrarust_api::command::CommandSpec;
+use infrarust_api::{command::CommandSpec, plugin::PluginDependency};
 
 use crate::java::{
     generated::{
@@ -7,8 +7,7 @@ use crate::java::{
             InfrarustCommandManager, InfrarustCommandManagerAPI,
             InfrarustCommandManagerNativeInterface,
         },
-    },
-    handle::NewTypeHandle,
+    }, handle::{NewTypeHandle, PluginContextHandle},
 };
 
 impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
@@ -47,9 +46,9 @@ impl InfrarustCommandManagerNativeInterface for InfrarustCommandManagerAPI {
 
     fn native_finalize<'local>(
         env: &mut ::jni::Env<'local>,
-        this: InfrarustCommandManager<'local>,
+        class: ::jni::objects::JClass<'local>,
+        plugin_context_handle: PluginContextHandle
     ) -> ::std::result::Result<(), Self::Error> {
-        let plugin_context_handle = this.plugin_context_handle(env)?;
         plugin_context_handle.delete_handle();
         Ok(())
     }

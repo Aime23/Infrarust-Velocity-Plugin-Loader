@@ -24,11 +24,12 @@ public class InfrarustScheduler extends NativeFinalize implements Scheduler {
     public InfrarustScheduler(
             @RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle,
             InfrarustServer server) {
+        super(() -> native_finalize(plugin_context_handle));
         this.plugin_context_handle = plugin_context_handle;
         this.server = server;
     }
 
-    public native void native_finalize();
+    public static native void native_finalize(@RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle);
 
     private native long clone_handle();
 

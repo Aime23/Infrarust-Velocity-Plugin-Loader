@@ -39,12 +39,15 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     protected final long tokio_handle;
     private final UUID sessionId = UUID.randomUUID();
 
-    public InfrarustPlayer(@RustPrimitive("crate::java::handle::PlayerHandle") long playerHandle, @RustPrimitive("crate::java::handle::RuntimeHandle") long tokioHandle) {
+    public InfrarustPlayer(@RustPrimitive("crate::java::handle::PlayerHandle") long playerHandle,
+            @RustPrimitive("crate::java::handle::RuntimeHandle") long tokioHandle) {
+        super(() -> native_finalize(playerHandle, tokioHandle));
         player_handle = playerHandle;
         tokio_handle = tokioHandle;
     }
 
-    public native void native_finalize();
+    public static native void native_finalize(@RustPrimitive("crate::java::handle::PlayerHandle") long playerHandle,
+            @RustPrimitive("crate::java::handle::RuntimeHandle") long tokioHandle);
 
     private native String native_get_username();
 

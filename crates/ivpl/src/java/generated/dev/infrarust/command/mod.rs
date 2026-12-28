@@ -70,9 +70,9 @@ bind_java_type! {
         },
     },
     native_methods {
-        fn native_finalize {
+        static fn native_finalize {
             name = "native_finalize",
-            sig = (),
+            sig = (arg0: crate::java::handle::PluginContextHandle),
         },
         fn native_register {
             name = "native_register",
