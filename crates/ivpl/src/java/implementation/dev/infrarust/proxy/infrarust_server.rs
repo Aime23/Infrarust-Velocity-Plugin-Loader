@@ -9,8 +9,10 @@ use jni::{
 };
 
 use crate::{
-    handle::Handle, java::{
-        ToJni, ToJniArray, generated::dev::infrarust::{
+    handle::Handle,
+    java::{
+        ToJni, ToJniArray,
+        generated::dev::infrarust::{
             command::InfrarustCommandManager,
             event::InfrarustEventManager,
             plugin::InfrarustPluginManager,
@@ -19,7 +21,12 @@ use crate::{
                 InfrarustServerNativeInterface, server::InfrarustRegisteredServer,
             },
             scheduler::InfrarustScheduler,
-        }, handle::{ConfigServiceHandle, NewTypeHandle, PlayerRegistryHandle, PluginContextHandle, RuntimeHandle}, implementation::dev::infrarust::event::infrarust_event_manager,
+        },
+        handle::{
+            ConfigServiceHandle, NewTypeHandle, PlayerRegistryHandle, PluginContextHandle,
+            RuntimeHandle,
+        },
+        implementation::dev::infrarust::event::infrarust_event_manager,
     },
 };
 
@@ -222,5 +229,16 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         let plugin_context_handle =
             PluginContextHandle::from_instance(arg0.into_instance().clone());
         InfrarustCommandManager::new(env, plugin_context_handle)
+    }
+
+    fn native_is_shutting_down<'local>(
+        env: &mut ::jni::Env<'local>,
+        this: InfrarustServer<'local>,
+    ) -> ::std::result::Result<::jni::sys::jboolean, Self::Error> {
+        let token = this
+            .plugin_context_handle(env)?
+            .into_instance()
+            .proxy_shutdown();
+        Ok(token.is_cancelled())
     }
 }

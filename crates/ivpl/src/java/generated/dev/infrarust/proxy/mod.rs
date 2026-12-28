@@ -333,6 +333,10 @@ bind_java_type! {
             name = "native_get_server",
             sig = (arg0: JString) -> ivpl_java_binding::util::optional::Optional,
         },
+        pub fn native_is_shutting_down {
+            name = "native_is_shutting_down",
+            sig = () -> jboolean,
+        },
         pub fn native_match_player {
             name = "native_match_player",
             sig = (arg0: JString) -> crate::java::generated::dev::infrarust::proxy::InfrarustPlayer[],

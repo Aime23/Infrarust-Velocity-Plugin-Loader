@@ -86,6 +86,7 @@ public class InfrarustServer extends NativeFinalize implements ProxyServer {
     private native InetSocketAddress native_get_bound_address();
 
     public native void native_shutdown(Component component);
+    public native boolean native_is_shutting_down();
 
 
     @Override
@@ -100,7 +101,7 @@ public class InfrarustServer extends NativeFinalize implements ProxyServer {
 
     @Override
     public boolean isShuttingDown() {
-        return false;
+        return this.native_is_shutting_down();
     }
 
     @Override
