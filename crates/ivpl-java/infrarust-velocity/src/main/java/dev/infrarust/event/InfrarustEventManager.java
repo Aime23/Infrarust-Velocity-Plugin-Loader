@@ -175,8 +175,8 @@ public class InfrarustEventManager extends NativeFinalize implements EventManage
     @Override
     public <E> CompletableFuture<E> fire(final E event) {
         Class<?> eventClass = event.getClass();
-        List<RegisteredEventHandler> handlers =
-                this.mappedEventHandlers.getOrDefault(eventClass, new ArrayList<>());
+        List<RegisteredEventHandler> handlers = this.mappedEventHandlers.getOrDefault(eventClass, new ArrayList<>());
+        handlers.sort((a, b) -> b.priority - a.priority);
 
         if (handlers.size() == 0) {
             return CompletableFuture.completedFuture(event);
