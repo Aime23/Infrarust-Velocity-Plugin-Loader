@@ -31,20 +31,20 @@ public class InfrarustScheduler extends NativeFinalize implements Scheduler {
 
     public static native void native_finalize(@RustPrimitive("crate::java::handle::PluginContextHandle") long plugin_context_handle);
 
-    private native long clone_handle();
+    private native long clone_scheduler_service_handle();
 
     private native long native_register_task(UUID uuid, long delay, long repeat);
     private native void native_unregister_task(long taskHandle);
 
     @Override
     public TaskBuilder buildTask(@NotNull Object plugin, @NotNull Runnable runnable) {
-        return new InfrarustTaskBuilder(this.clone_handle(), this, plugin, runnable);
+        return new InfrarustTaskBuilder(this.clone_scheduler_service_handle(), this, plugin, runnable);
     }
 
     @Override
     public TaskBuilder buildTask(@NotNull Object plugin,
             @NotNull Consumer<ScheduledTask> consumer) {
-        return new InfrarustTaskBuilder(this.clone_handle(), this, plugin, consumer);
+        return new InfrarustTaskBuilder(this.clone_scheduler_service_handle(), this, plugin, consumer);
     }
 
     @Override

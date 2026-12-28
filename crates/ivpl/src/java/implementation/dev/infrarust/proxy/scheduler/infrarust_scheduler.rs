@@ -10,20 +10,20 @@ use crate::java::{
     generated::dev::infrarust::scheduler::{
         InfrarustScheduler, InfrarustSchedulerAPI, InfrarustSchedulerNativeInterface,
     },
-    handle::{NewTypeHandle, PluginContextHandle},
+    handle::{NewTypeHandle, PluginContextHandle, SchedulerServiceHandle},
 };
 
 impl InfrarustSchedulerNativeInterface for InfrarustSchedulerAPI {
     type Error = jni::errors::Error;
 
-    fn clone_handle<'local>(
+    fn clone_scheduler_service_handle<'local>(
         env: &mut ::jni::Env<'local>,
         this: InfrarustScheduler<'local>,
     ) -> ::std::result::Result<::jni::sys::jlong, Self::Error> {
-        let plugin_context_handle = PluginContextHandle::from_instance(
-            this.plugin_context_handle(env)?.into_instance().clone(),
-        );
-        Ok(plugin_context_handle.into())
+        let scheduler_service_handle = SchedulerServiceHandle::from_instance(Box::new(
+            this.plugin_context_handle(env)?.into_instance().scheduler(),
+        ));
+        Ok(scheduler_service_handle.into())
     }
 
     fn native_finalize<'local>(

@@ -59,8 +59,8 @@ bind_java_type! {
         fn unregister_task(arg0: crate::java::generated::dev::infrarust::scheduler::InfrarustScheduledTask),
     },
     native_methods {
-        fn clone_handle {
-            name = "clone_handle",
+        fn clone_scheduler_service_handle {
+            name = "clone_scheduler_service_handle",
             sig = () -> jlong,
         },
         pub static fn native_finalize {
