@@ -148,7 +148,6 @@ impl<'local> ToJni<'local> for SocketAddr {
         address.set_region(env, 0, &address_octets)?;
         let hostname = InetAddress::get_by_address(env, &address)?;
         return InetSocketAddress::new2(env, &hostname, port.into());
-        todo!()
     }
 }
 
