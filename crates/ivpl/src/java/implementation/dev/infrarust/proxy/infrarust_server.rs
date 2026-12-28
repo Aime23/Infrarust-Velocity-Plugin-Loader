@@ -102,15 +102,25 @@ impl InfrarustServerNativeInterface for InfrarustServerAPI {
         server_name: ::jni::objects::JString<'local>,
     ) -> ::std::result::Result<Optional<'local>, Self::Error> {
         let plugin_context = this.plugin_context_handle(env)?.into_instance();
-
-        // let server_name = server_name.to_string();
-        let registered_server = InfrarustRegisteredServer::new(
-            env,
-            PlayerRegistryHandle::from_instance(Box::new(plugin_context.player_registry().clone())),
-            ConfigServiceHandle::from_instance(Box::new(plugin_context.config_service().clone())),
-            server_name,
-        )?;
-        Optional::of(env, registered_server)
+        let servers = plugin_context.server_manager().get_all_servers();
+        let server_name_rs = server_name.to_string().to_lowercase();
+        if let Some(matched) = servers
+            .iter()
+            .find(|(id, state)| id.to_string().eq(&server_name_rs))
+        {
+            let registered_server = InfrarustRegisteredServer::new(
+                env,
+                PlayerRegistryHandle::from_instance(Box::new(
+                    plugin_context.player_registry().clone(),
+                )),
+                ConfigServiceHandle::from_instance(Box::new(
+                    plugin_context.config_service().clone(),
+                )),
+                server_name,
+            )?;
+            return Optional::of(env, registered_server);
+        }
+        Optional::empty(env)
     }
 
     fn native_get_all_servers<'local>(
