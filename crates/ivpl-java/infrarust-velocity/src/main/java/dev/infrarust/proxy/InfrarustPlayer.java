@@ -233,14 +233,20 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     return null;
   }
 
+  @Nullable
+  public native InetSocketAddress native_get_virtual_host();
+
   @Override
   public Optional<InetSocketAddress> getVirtualHost() {
-    return Optional.empty();
+    return Optional.ofNullable(this.native_get_virtual_host());
   }
+
+  @Nullable
+  public native String native_get_raw_virtual_host();
 
   @Override
   public Optional<String> getRawVirtualHost() {
-    return Optional.empty();
+    return Optional.ofNullable(this.native_get_raw_virtual_host());
   }
 
   public native boolean native_is_active();

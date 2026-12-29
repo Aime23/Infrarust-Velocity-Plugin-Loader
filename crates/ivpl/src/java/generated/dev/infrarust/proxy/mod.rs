@@ -178,6 +178,10 @@ bind_java_type! {
             name = "native_get_protocol_version",
             sig = () -> crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
         },
+        pub fn native_get_raw_virtual_host {
+            name = "native_get_raw_virtual_host",
+            sig = () -> JString,
+        },
         fn native_get_session_id {
             name = "native_get_session_id",
             sig = () -> ivpl_java_binding::util::uuid::UUID,
@@ -189,6 +193,10 @@ bind_java_type! {
         fn native_get_username {
             name = "native_get_username",
             sig = () -> JString,
+        },
+        pub fn native_get_virtual_host {
+            name = "native_get_virtual_host",
+            sig = () -> ivpl_java_binding::net::inet_socket_address::InetSocketAddress,
         },
         pub fn native_is_active {
             name = "native_is_active",

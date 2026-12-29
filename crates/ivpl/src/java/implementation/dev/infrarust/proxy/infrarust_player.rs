@@ -1,7 +1,10 @@
 use std::sync::Arc;
 
 use infrarust_api::types::Component;
-use ivpl_java_binding::util::{optional::Optional, uuid::UUID};
+use ivpl_java_binding::{
+    net::inet_socket_address::InetSocketAddress,
+    util::{optional::Optional, uuid::UUID},
+};
 use jni::{bind_java_type, objects::JString};
 
 use crate::{
@@ -103,6 +106,36 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         this: InfrarustPlayer<'local>,
     ) -> ::std::result::Result<::jni::sys::jboolean, Self::Error> {
         Ok(this.player_handle(env)?.into_instance().is_connected())
+    }
+
+    fn native_get_raw_virtual_host<'local>(
+        env: &mut ::jni::Env<'local>,
+        this: InfrarustPlayer<'local>,
+    ) -> ::std::result::Result<::jni::objects::JString<'local>, Self::Error> {
+        match this.player_handle(env)?.into_instance().virtual_host() {
+            Some(virtual_host) => virtual_host.to_jni(env),
+            None => Ok(JString::null()),
+        }
+    }
+
+    fn native_get_virtual_host<'local>(
+        env: &mut ::jni::Env<'local>,
+        this: InfrarustPlayer<'local>,
+    ) -> ::std::result::Result<
+        ivpl_java_binding::net::inet_socket_address::InetSocketAddress<'local>,
+        Self::Error,
+    > {
+        match this.player_handle(env)?.into_instance().virtual_host() {
+            Some(virtual_host) => {
+                let (virtual_host, port) = match virtual_host.rsplit_once(':') {
+                    Some((virtual_host, port)) => (virtual_host, port.parse().unwrap_or(0)),
+                    None => (virtual_host.as_str(), 0),
+                };
+                let virtual_host = virtual_host.to_jni(env)?;
+                InetSocketAddress::new(env, virtual_host, port)
+            }
+            None => Ok(InetSocketAddress::null()),
+        }
     }
 }
 
