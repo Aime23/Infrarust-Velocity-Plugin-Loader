@@ -248,9 +248,11 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     return false;
   }
 
+  public native ProtocolVersion native_get_protocol_version();
+
   @Override
   public ProtocolVersion getProtocolVersion() {
-    return null;
+    return this.native_get_protocol_version();
   }
 
   @Override

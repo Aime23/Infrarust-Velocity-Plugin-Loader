@@ -5,13 +5,10 @@ use ivpl_java_binding::util::{optional::Optional, uuid::UUID};
 use jni::{bind_java_type, objects::JString};
 
 use crate::{
-    handle::Handle,
-    java::{
-        ToJni, TryFromJni,
-        generated::dev::infrarust::proxy::{
+    handle::Handle, java::{
+        ToJni, TryFromJni, generated::{com::velocitypowered::api::network::ProtocolVersion, dev::infrarust::proxy::{
             InfrarustPlayer, InfrarustPlayerAPI, InfrarustPlayerNativeInterface,
-        },
-        handle::{NewTypeHandle, PlayerHandle, RuntimeHandle},
+        }}, handle::{NewTypeHandle, PlayerHandle, RuntimeHandle},
     },
 };
 
@@ -85,6 +82,11 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
     ) -> ::std::result::Result<ivpl_java_binding::util::uuid::UUID<'local>, Self::Error> {
         let player = this.player_handle(env)?.into_instance();
         uuid::Uuid::from_u128(player.id().as_u64() as u128).to_jni(env)
+    }
+
+    fn native_get_protocol_version<'local>(env: &mut ::jni::Env<'local> , this: InfrarustPlayer<'local>) ->  ::std::result::Result<ProtocolVersion<'local>, Self::Error>  {
+        let player = this.player_handle(env)?.into_instance();
+        player.protocol_version().to_jni(env)
     }
 }
 

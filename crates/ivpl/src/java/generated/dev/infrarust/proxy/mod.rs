@@ -174,6 +174,10 @@ bind_java_type! {
             name = "native_get_current_server",
             sig = () -> ivpl_java_binding::util::optional::Optional,
         },
+        pub fn native_get_protocol_version {
+            name = "native_get_protocol_version",
+            sig = () -> crate::java::generated::com::velocitypowered::api::network::ProtocolVersion,
+        },
         fn native_get_session_id {
             name = "native_get_session_id",
             sig = () -> ivpl_java_binding::util::uuid::UUID,
