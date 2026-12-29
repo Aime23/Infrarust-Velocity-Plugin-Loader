@@ -78,26 +78,12 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
             handle_event,
             [
                 (
-                    ProxyInitializeEvent,
-                    infrarust_api::events::ProxyInitializeEvent
-                ),
-                (
-                    ServerConnectedEvent,
-                    infrarust_api::events::ServerConnectedEvent
-                ),
-                (
                     ServerPostConnectEvent,
                     infrarust_api::events::ServerPostConnectEvent
                 ),
-                (DisconnectEvent, infrarust_api::events::DisconnectEvent),
-                (PostLoginEvent, infrarust_api::events::PostLoginEvent),
                 (
                     PlayerClientBrandEvent,
                     infrarust_api::events::PlayerClientBrandEvent
-                ),
-                (
-                    PlayerResourcePackStatusEvent,
-                    infrarust_api::events::PlayerResourcePackStatusEvent
                 ),
                 (
                     PlayerSettingsChangedEvent,
@@ -106,10 +92,6 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
                 (
                     PlayerChannelRegisterEvent,
                     infrarust_api::events::PlayerChannelRegisterEvent
-                ),
-                (
-                    ProxyShutdownEvent,
-                    infrarust_api::events::ProxyShutdownEvent
                 ),
                 (ProxyReloadEvent, infrarust_api::events::ConfigReloadEvent),
                 (
@@ -123,6 +105,32 @@ impl InfrarustEventManagerNativeInterface for InfrarustEventManagerAPI {
             global_ref,
             plugin_context,
             handle_event_blocking,
+            [
+                (
+                    ProxyInitializeEvent,
+                    infrarust_api::events::ProxyInitializeEvent
+                ),
+                (
+                    ServerConnectedEvent,
+                    infrarust_api::events::ServerConnectedEvent
+                ),
+                (DisconnectEvent, infrarust_api::events::DisconnectEvent),
+                (PostLoginEvent, infrarust_api::events::PostLoginEvent),
+                (
+                    PlayerResourcePackStatusEvent, //The velocity event has a overwriteKick property however infrarust does not
+                    infrarust_api::events::PlayerResourcePackStatusEvent
+                ),
+                (
+                    ProxyShutdownEvent,
+                    infrarust_api::events::ProxyShutdownEvent
+                )
+            ]
+        );
+        register_events!(
+            env,
+            global_ref,
+            plugin_context,
+            handle_event_with_result,
             [
                 (PreLoginEvent, infrarust_api::events::PreLoginEvent),
                 (LoginEvent, infrarust_api::events::LoginEvent),
@@ -188,7 +196,7 @@ impl InfrarustEventManagerAPI {
         })
     }
 
-    fn handle_event_blocking<'local, 'a, T, E>(
+    fn handle_event_with_result<'local, 'a, T, E>(
         event: &mut E,
         this: &'a Weak<InfrarustEventManager<'static>>,
     ) -> ::std::result::Result<(), jni::errors::Error>
@@ -218,6 +226,47 @@ impl InfrarustEventManagerAPI {
                     // Block the thread till fire is done
                     future.join(env)?;
                     T::apply_event_result(&java_event, env, event)?;
+                    Ok(())
+                }
+                Err(error) => {
+                    println!(
+                        "Error when translating event of type {:#?} to {:#?}",
+                        std::any::type_name::<E>(),
+                        std::any::type_name::<T>()
+                    );
+                    println!("Error: {:#?}", error);
+                    Ok(())
+                }
+            }
+        })
+    }
+
+    fn handle_event_blocking<'local, 'a, T, E>(
+        event: &mut E,
+        this: &'a Weak<InfrarustEventManager<'static>>,
+    ) -> ::std::result::Result<(), jni::errors::Error>
+    where
+        E: infrarust_api::event::Event,
+        T: AsRef<JObject<'local>> + TryFromInfrarustEvent<'local, E>,
+    {
+        let jvm = JavaVM::singleton()?;
+
+        jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
+            // For some reason, the compiler thinks that env escapes the closure throught the java_event.
+            // Use an unsafe transmute to force a "longer" lifetime to work around this.
+            let env: &mut Env<'local> = unsafe { std::mem::transmute(env) };
+            let this = this
+                .upgrade_local(env)?
+                .ok_or(jni::errors::Error::ObjectFreed)?;
+            // Not cloning, but using the same handle as the event_manager because else
+            // I would need to redo every event in java to implements cleanup logic.
+            // Since the EventManager lifetime is tied to the ProxyServer it will outlive every event, it's alright.
+            let plugin_context_handle = this.plugin_context_handle(env)?;
+            match (T::try_from_infrarust_event(event, env, plugin_context_handle)) {
+                Ok(java_event) => {
+                    let future = this.fire(env, &java_event)?;
+                    // Block the thread till fire is done
+                    future.join(env)?;
                     Ok(())
                 }
                 Err(error) => {
