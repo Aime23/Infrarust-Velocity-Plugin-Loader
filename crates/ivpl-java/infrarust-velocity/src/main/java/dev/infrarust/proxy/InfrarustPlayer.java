@@ -228,6 +228,8 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     return null;
   }
 
+  public native InetSocketAddress native_get_remote_address();
+
   @Override
   public InetSocketAddress getRemoteAddress() {
     return null;

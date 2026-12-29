@@ -18,6 +18,7 @@ use crate::{
             },
         },
         handle::{NewTypeHandle, PlayerHandle, RuntimeHandle},
+        implementation::dev::infrarust::events::player,
     },
 };
 
@@ -136,6 +137,17 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
             }
             None => Ok(InetSocketAddress::null()),
         }
+    }
+
+    fn native_get_remote_address<'local>(
+        env: &mut ::jni::Env<'local>,
+        this: InfrarustPlayer<'local>,
+    ) -> ::std::result::Result<
+        ivpl_java_binding::net::inet_socket_address::InetSocketAddress<'local>,
+        Self::Error,
+    > {
+        let player = this.player_handle(env)?.into_instance();
+        player.remote_addr().to_jni(env)
     }
 }
 

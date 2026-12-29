@@ -182,6 +182,10 @@ bind_java_type! {
             name = "native_get_raw_virtual_host",
             sig = () -> JString,
         },
+        pub fn native_get_remote_address {
+            name = "native_get_remote_address",
+            sig = () -> ivpl_java_binding::net::inet_socket_address::InetSocketAddress,
+        },
         fn native_get_session_id {
             name = "native_get_session_id",
             sig = () -> ivpl_java_binding::util::uuid::UUID,
