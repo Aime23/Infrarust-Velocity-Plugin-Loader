@@ -12,7 +12,7 @@ use crate::{
     java::{
         ToJni, TryFromJni,
         generated::{
-            com::velocitypowered::api::network::ProtocolVersion,
+            com::velocitypowered::api::{event::permission, network::ProtocolVersion},
             dev::infrarust::proxy::{
                 InfrarustPlayer, InfrarustPlayerAPI, InfrarustPlayerNativeInterface,
             },
@@ -148,6 +148,16 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
     > {
         let player = this.player_handle(env)?.into_instance();
         player.remote_addr().to_jni(env)
+    }
+
+    fn native_get_permission_value<'local>(
+        env: &mut ::jni::Env<'local>,
+        this: InfrarustPlayer<'local>,
+        permission: ::jni::objects::JString<'local>,
+    ) -> ::std::result::Result<::jni::sys::jboolean, Self::Error> {
+        let player = this.player_handle(env)?.into_instance();
+        let permission = &permission.to_string();
+        Ok(player.has_permission(permission))
     }
 }
 

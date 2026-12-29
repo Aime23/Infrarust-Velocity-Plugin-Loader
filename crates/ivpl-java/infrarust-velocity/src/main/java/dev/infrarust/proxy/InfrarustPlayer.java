@@ -223,9 +223,11 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
   @Override
   public void setServerLinks(@NotNull List<ServerLink> links) {}
 
+  public native boolean native_get_permission_value(String permission);
+
   @Override
   public Tristate getPermissionValue(String permission) {
-    return null;
+    return Tristate.fromBoolean(this.native_get_permission_value(permission));
   }
 
   public native InetSocketAddress native_get_remote_address();
