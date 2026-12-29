@@ -322,17 +322,16 @@ impl<'local> ApplyEventResult<'local, infrarust_api::events::PreTransferEvent>
     ) -> jni::errors::Result<()> {
         let result = self.get_result_1(env)?;
         if result.is_allowed(env)? {
-            return Ok(());
-        }
-        let address = result.address(env)?;
-        if !address.is_null() {
-            let host = address.get_host_string(env)?;
-            let host = host.try_to_string(env)?;
-            let port = address.get_port(env)?;
-            event.set_result(infrarust_api::events::PreTransferResult::Redirect {
-                host,
-                port: port as u16,
-            });
+            let address = result.address(env)?;
+            if !address.is_null() {
+                let host = address.get_host_string(env)?;
+                let host = host.try_to_string(env)?;
+                let port = address.get_port(env)?;
+                event.set_result(infrarust_api::events::PreTransferResult::Redirect {
+                    host,
+                    port: port as u16,
+                });
+            }
         } else {
             // Velocity's TransferResult.denied() carries no reason, so a default Component is used.
             event.set_result(infrarust_api::events::PreTransferResult::Denied {
