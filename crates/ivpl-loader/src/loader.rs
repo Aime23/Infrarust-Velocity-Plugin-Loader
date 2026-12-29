@@ -62,11 +62,9 @@ impl PluginLoader for PluginLoaderVelocity {
                 .map(|candidate| candidate.metadata().clone().into())
                 .collect();
 
-            // We ignore any lock error because the plugin_index is not essential
-            if let Ok(mut plugin_index) = self.plugin_index.lock() {
-                for candidate in candidates {
-                    plugin_index.insert(candidate.metadata().clone().id, candidate);
-                }
+            let mut plugin_index = self.plugin_index.lock().unwrap_or_else(|e| e.into_inner());
+            for candidate in candidates {
+                plugin_index.insert(candidate.metadata().clone().id, candidate);
             }
 
             Ok(metadata)
@@ -104,13 +102,14 @@ impl PluginLoader for PluginLoaderVelocity {
             let index_lock = self
                 .plugin_index
                 .lock()
-                .map_err(|_err| LoaderError::LoadFailed {
-                    plugin_id: plugin_id.to_owned(),
-                    reason: "Unable to acquire read lock for plugin_index".to_owned(),
-                    source: None,
-                })?;
+                .unwrap_or_else(|e| e.into_inner());
 
-            let candidate = index_lock.get(plugin_id).unwrap();
+            let candidate = index_lock.get(plugin_id).ok_or(LoaderError::LoadFailed {
+                plugin_id: plugin_id.to_owned(),
+                reason: "Could not find plugin in discovered candidates. Did you call discovery ?"
+                    .to_owned(),
+                source: None,
+            })?;
             let plugin = jvm.attach_current_thread(|env| {
                 let plugin_manager = server.plugin_manager(env)?;
                 let jni_parent = candidate.path().parent().unwrap().to_jni(env)?;
