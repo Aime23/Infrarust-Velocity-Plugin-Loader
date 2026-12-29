@@ -78,6 +78,14 @@ impl InfrarustPlayerNativeInterface for InfrarustPlayerAPI {
         player.send_message(message);
         Ok(())
     }
+
+    fn native_get_session_id<'local>(
+        env: &mut ::jni::Env<'local>,
+        this: InfrarustPlayer<'local>,
+    ) -> ::std::result::Result<ivpl_java_binding::util::uuid::UUID<'local>, Self::Error> {
+        let player = this.player_handle(env)?.into_instance();
+        uuid::Uuid::from_u128(player.id().as_u64() as u128).to_jni(env)
+    }
 }
 
 impl<'local> ToJni<'local> for Arc<dyn infrarust_api::player::Player> {

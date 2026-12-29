@@ -174,6 +174,10 @@ bind_java_type! {
             name = "native_get_current_server",
             sig = () -> ivpl_java_binding::util::optional::Optional,
         },
+        fn native_get_session_id {
+            name = "native_get_session_id",
+            sig = () -> ivpl_java_binding::util::uuid::UUID,
+        },
         fn native_get_unique_id {
             name = "native_get_unique_id",
             sig = () -> ivpl_java_binding::util::uuid::UUID,
