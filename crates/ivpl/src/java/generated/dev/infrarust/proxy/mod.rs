@@ -190,6 +190,10 @@ bind_java_type! {
             name = "native_get_username",
             sig = () -> JString,
         },
+        pub fn native_is_active {
+            name = "native_is_active",
+            sig = () -> jboolean,
+        },
         fn native_send_message {
             name = "native_send_message",
             sig = (arg0: crate::java::generated::net::kyori::adventure::text::Component),

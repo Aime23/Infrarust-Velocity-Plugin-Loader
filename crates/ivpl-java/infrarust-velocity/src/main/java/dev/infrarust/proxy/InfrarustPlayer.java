@@ -243,9 +243,11 @@ public class InfrarustPlayer extends NativeFinalize implements Player {
     return Optional.empty();
   }
 
+  public native boolean native_is_active();
+
   @Override
   public boolean isActive() {
-    return false;
+    return this.native_is_active();
   }
 
   public native ProtocolVersion native_get_protocol_version();
